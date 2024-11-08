@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">Code Challenge</string>
+    <string name="route_selected">Route selected</string>
+    <string name="route_1">Route 1</string>
+    <string name="route_2">Route 2</string>
+    <string name="route_3">Route 3</string>
+    <string name="velocity_calculator">Velocity Calculator</string>
+</resources>
