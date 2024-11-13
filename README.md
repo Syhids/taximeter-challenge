@@ -17,7 +17,7 @@ Your task is to enhance the existing taximeter implementation to include the fol
 - **Production Readiness:** Ensure that your solution is production-ready, we would like you to build it in the same way as if you were going to publish to the store.
 - **Documentation:** Document your decisions, rationale, and any assumptions made during the implementation process, consider explaining why certain things are included and others are left out.
 - **User Interface (UI):** The UI design is entirely up to you, but, to make it easier, lets consider the design team has provided us with a raw idea. But feel free to change it as you see it.
-- **Deliverable:** You should provide a ZIP file containing the source code and any other necessary files to run the project. Please, do not post it under any public repository.
+- **Deliverable:** You should commit and push in this repository as if it is the repository of the company you are working on.
 
 ![](images/concept.png)
 
