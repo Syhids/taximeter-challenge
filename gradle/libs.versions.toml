@@ -1,6 +1,6 @@
 [versions]
-agp = "8.2.1"
-kotlin = "1.9.0"
+agp = "8.6.1"
+kotlin = "2.1.20"
 coroutines = "1.8.1"
 coreKtx = "1.10.1"
 koinBom = "4.1.0"
@@ -9,7 +9,7 @@ androidxJunitExt = "1.1.5"
 strikt = "0.35.1"
 mockito = "5.4.0"
 activityCompose = "1.7.0"
-composeBom = "2023.08.00"
+composeBom = "2025.08.00"
 serialization = "1.6.2"
 lifecycleRuntimeKtx = "2.6.1"
 espresso = "3.5.1"
@@ -28,6 +28,10 @@ androidx-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-toolin
 androidx-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-manifest" }
 androidx-ui-test-junit4 = { module = "androidx.compose.ui:ui-test-junit4" }
 
+koin-bom = { module = "io.insert-koin:koin-bom", version.ref = "koinBom" }
+koin-android = { module = "io.insert-koin:koin-android" }
+koin-compose = { module = "io.insert-koin:koin-androidx-compose" }
+
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
 
 junit = { group = "junit", name = "junit", version.ref = "junit" }
@@ -38,3 +42,4 @@ androidApplication = { id = "com.android.application", version.ref = "agp" }
 jetbrainsKotlinAndroid = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 jetbrainsKotlinJvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlinSerialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+composeCompiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
