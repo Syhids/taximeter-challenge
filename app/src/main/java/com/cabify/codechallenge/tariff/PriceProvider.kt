@@ -1,7 +1,7 @@
 package com.cabify.codechallenge.tariff
 
 import com.cabify.codechallenge.tariff.model.PriceConfiguration
-import com.google.gson.Gson
+import kotlinx.serialization.json.Json
 import java.io.BufferedReader
 import java.io.InputStreamReader
 import java.net.HttpURLConnection
@@ -62,5 +62,5 @@ class PriceProvider {
 }
 
 private fun java.lang.StringBuilder.toDomain(): PriceConfiguration {
-    return Gson().fromJson(toString(), PriceConfiguration::class.java)
+    return Json.decodeFromString(toString())
 }
