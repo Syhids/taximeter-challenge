@@ -1,7 +1,9 @@
 package com.cabify.codechallenge.tariff.repository
 
 import com.cabify.codechallenge.tariff.model.PriceConfiguration
-import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
 class PriceConfigurationRepository() {
@@ -11,6 +13,8 @@ class PriceConfigurationRepository() {
             pricePerSecond = 0.027,
         )
     }
+
+    private val backgroundScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     private var cachedPriceConfiguration: PriceConfiguration? = null
     private val remoteDataSource: PriceConfigurationRemoteDataSource =
@@ -25,7 +29,7 @@ class PriceConfigurationRepository() {
     }
 
     fun loadAsync() {
-        GlobalScope.launch {
+        backgroundScope.launch {
             load()
         }
     }

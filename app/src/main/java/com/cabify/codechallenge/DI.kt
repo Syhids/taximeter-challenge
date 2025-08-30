@@ -8,7 +8,12 @@ import org.koin.dsl.module
 
 object DI {
     val appModule = module {
-        viewModel { TaximeterViewModel(tariffCalculator = get()) }
+        viewModel {
+            TaximeterViewModel(
+                tariffCalculator = get(),
+                priceConfigurationRepository = get()
+            )
+        }
         single { TariffCalculator(get()) }
         single { PriceConfigurationRepository() }
     }

@@ -32,7 +32,7 @@ fun Taximeter() {
         currentFare,
         isRideInProgress,
         luggageNumber,
-        { viewModel.loadTariffs() },
+        { viewModel.onShown() },
         { viewModel.actionButtonClicked() },
         { viewModel.addLuggageClicked() }
     )

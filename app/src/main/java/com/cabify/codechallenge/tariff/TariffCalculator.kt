@@ -20,15 +20,6 @@ class TariffCalculator(
         val priceOfLuggages: Cents = (luggageUnits.pricePerLuggage(5.0) * 100).toInt()
         return@withContext priceOfDistance + priceOfLuggages
     }
-
-    fun loadTariffsAsync() {
-        priceConfigurationRepository.loadAsync()
-    }
-
-    @Deprecated("Use loadTariffsAsync instead", ReplaceWith("loadTariffsAsync()"))
-    fun getTariffs() {
-        loadTariffsAsync()
-    }
 }
 
 typealias Km = Double

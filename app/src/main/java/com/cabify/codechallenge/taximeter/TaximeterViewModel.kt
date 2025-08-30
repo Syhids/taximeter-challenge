@@ -7,6 +7,7 @@ import com.cabify.codechallenge.location.LocationPoint
 import com.cabify.codechallenge.location.LocationProvider
 import com.cabify.codechallenge.location.Route
 import com.cabify.codechallenge.tariff.TariffCalculator
+import com.cabify.codechallenge.tariff.repository.PriceConfigurationRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import java.text.NumberFormat
@@ -14,6 +15,7 @@ import java.util.Locale
 
 class TaximeterViewModel(
     private val tariffCalculator: TariffCalculator,
+    private val priceConfigurationRepository: PriceConfigurationRepository
 ) : ViewModel() {
 
     // Hardcoded Locale since we are using Euros. Maybe should we send the locale from backend?
@@ -28,8 +30,8 @@ class TaximeterViewModel(
     val isRideInProgress = MutableStateFlow(false)
     private val routePassed = mutableListOf<LocationPoint>()
 
-    fun loadTariffs() {
-        tariffCalculator.getTariffs()
+    fun onShown() {
+        priceConfigurationRepository.loadAsync()
     }
 
     fun startRide() {
