@@ -9,12 +9,21 @@ import com.cabify.codechallenge.location.Route
 import com.cabify.codechallenge.tariff.TariffCalculator
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
+import java.text.NumberFormat
+import java.util.Locale
 
 class TaximeterViewModel(
     private val tariffCalculator: TariffCalculator,
-): ViewModel() {
+) : ViewModel() {
 
-    val currentFare = MutableStateFlow(0.0)
+    // Hardcoded Locale since we are using Euros. Maybe should we send the locale from backend?
+    private val formatter = NumberFormat.getCurrencyInstance(Locale("es", "ES"))
+
+    private fun formatPrice(cents: Int): String {
+        return formatter.format(cents / 100.0)
+    }
+
+    val currentFare = MutableStateFlow(formatPrice(0))
     val numberOfLuggages = MutableStateFlow(0)
     val isRideInProgress = MutableStateFlow(false)
     private val routePassed = mutableListOf<LocationPoint>()
@@ -29,16 +38,17 @@ class TaximeterViewModel(
         viewModelScope.launch {
             LocationProvider.getRouteFlow(Route.Route1, ExecutionConfiguration.Default).collect {
                 routePassed.add(it)
-                calculateTicketPrice()
+                refreshTicketPrice()
             }
             finishRide()
         }
     }
 
-    private suspend fun calculateTicketPrice() {
-        currentFare.value = tariffCalculator.calculateTicketPrice(
+    private suspend fun refreshTicketPrice() {
+        val cents = tariffCalculator.calculateTicketPrice(
             routePassed.toList(), numberOfLuggages.value
         )
+        currentFare.value = formatPrice(cents)
     }
 
     private fun finishRide() {
@@ -47,8 +57,9 @@ class TaximeterViewModel(
 
     fun addLuggageClicked() {
         numberOfLuggages.value += 1
+
         viewModelScope.launch {
-            calculateTicketPrice()
+            refreshTicketPrice()
         }
     }
 

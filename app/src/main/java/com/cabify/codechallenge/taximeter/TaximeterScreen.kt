@@ -40,7 +40,7 @@ fun Taximeter() {
 
 @Composable
 private inline fun Taximeter(
-    currentFare: Double,
+    currentFare: String,
     isRideInProgress: Boolean,
     luggageNumber: Int,
     crossinline onShown: () -> Unit,
@@ -104,7 +104,7 @@ private inline fun Taximeter(
 @Preview(showBackground = true)
 fun PreviewTaximeter() {
     Taximeter(
-        currentFare = 10.5,
+        currentFare = "10.5",
         isRideInProgress = false,
         luggageNumber = 3,
         {},

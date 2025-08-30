@@ -5,17 +5,20 @@ import com.cabify.codechallenge.tariff.repository.PriceConfigurationRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+typealias Cents = Int
+typealias Euros = Double
+
 class TariffCalculator(
     val priceConfigurationRepository: PriceConfigurationRepository = PriceConfigurationRepository(),
 ) {
     suspend fun calculateTicketPrice(
         routePassed: List<LocationPoint>,
         luggageUnits: Int = 0
-    ): Double = withContext(Dispatchers.Default) {
-        val pricePerKm = priceConfigurationRepository.load().pricePerKm
-        val priceOfdistance = routePassed.calculateDistanceInZone(pricePerKm)
-        val priceOfLuggages = luggageUnits.pricePerLuggage(5.0)
-        return@withContext priceOfdistance + priceOfLuggages
+    ): Cents = withContext(Dispatchers.Default) {
+        val eurosPerKm: Euros = priceConfigurationRepository.load().pricePerKm
+        val priceOfDistance: Cents = (routePassed.calculateDistanceInZone() * eurosPerKm * 100).toInt()
+        val priceOfLuggages: Cents = (luggageUnits.pricePerLuggage(5.0) * 100).toInt()
+        return@withContext priceOfDistance + priceOfLuggages
     }
 
     fun loadTariffsAsync() {
@@ -28,7 +31,8 @@ class TariffCalculator(
     }
 }
 
-fun List<LocationPoint>.calculateDistanceInZone(pricePerKm: Double): Double {
+typealias Km = Double
+fun List<LocationPoint>.calculateDistanceInZone(): Km {
     val filteredList = this
     var distance = 0.0
     for (i in 0 until filteredList.size - 1) {
@@ -36,7 +40,7 @@ fun List<LocationPoint>.calculateDistanceInZone(pricePerKm: Double): Double {
         val end = filteredList[i + 1]
         distance += start.distanceToInKm(end)
     }
-    return distance * pricePerKm
+    return distance
 }
 
 fun LocationPoint.distanceToInKm(locationPointEnd: LocationPoint): Double {
@@ -44,6 +48,6 @@ fun LocationPoint.distanceToInKm(locationPointEnd: LocationPoint): Double {
     return 1.0
 }
 
-fun Int.pricePerLuggage(luggageUnitPrice: Double): Double {
+fun Int.pricePerLuggage(luggageUnitPrice: Euros): Euros {
     return this * luggageUnitPrice
 }
