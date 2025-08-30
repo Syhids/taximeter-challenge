@@ -35,8 +35,8 @@ class TaximeterViewModel(
         }
     }
 
-    private fun calculateTicketPrice() {
-        currentFare.value = tariffCalculator.calculateTicketPriceSync(
+    private suspend fun calculateTicketPrice() {
+        currentFare.value = tariffCalculator.calculateTicketPrice(
             routePassed.toList(), numberOfLuggages.value
         )
     }
@@ -47,7 +47,9 @@ class TaximeterViewModel(
 
     fun addLuggageClicked() {
         numberOfLuggages.value += 1
-        calculateTicketPrice()
+        viewModelScope.launch {
+            calculateTicketPrice()
+        }
     }
 
     fun actionButtonClicked() {

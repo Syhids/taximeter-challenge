@@ -3,22 +3,11 @@ package com.cabify.codechallenge.tariff
 import com.cabify.codechallenge.location.LocationPoint
 import com.cabify.codechallenge.tariff.repository.PriceConfigurationRepository
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 
 class TariffCalculator(
     val priceConfigurationRepository: PriceConfigurationRepository = PriceConfigurationRepository(),
 ) {
-    @Deprecated("Blocking call! Use calculateTicketPrice instead", ReplaceWith("calculateTicketPrice(routePassed, luggageUnits)"))
-    fun calculateTicketPriceSync(
-        routePassed: List<LocationPoint>,
-        luggageUnits: Int = 0,
-    ): Double {
-        return runBlocking {
-            calculateTicketPrice(routePassed, luggageUnits)
-        }
-    }
-
     suspend fun calculateTicketPrice(
         routePassed: List<LocationPoint>,
         luggageUnits: Int = 0
