@@ -1,6 +1,8 @@
-package com.cabify.codechallenge.tariff
+package com.cabify.codechallenge.tariff.repository
 
 import com.cabify.codechallenge.tariff.model.PriceConfiguration
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import java.io.BufferedReader
 import java.io.InputStreamReader
@@ -8,21 +10,8 @@ import java.net.HttpURLConnection
 import java.net.URI
 import java.net.URL
 
-class PriceProvider {
-
-    companion object {
-        private val defaultConfiguration = PriceConfiguration(
-            pricePerKm = 0.1,
-            pricePerSecond = 0.027,
-        )
-    }
-
-    fun getPriceConfiguration(): PriceConfiguration {
-        return getTariffsFromEndPoint()
-    }
-
-
-    private fun getTariffsFromEndPoint(): PriceConfiguration {
+class PriceConfigurationRemoteDataSource {
+    suspend fun load(): Result<PriceConfiguration> = withContext(Dispatchers.IO) {
         val apiUrl =
             "https://gist.githubusercontent.com/alhimacabify/a535399cd77a94f1b67e50d2d41258e1/raw/5bdccd0a0f060d23325d613fb513f942ad9315b0/priceconfig.json" //API endpoint
 
@@ -49,18 +38,17 @@ class PriceProvider {
 
                 reader.close()
                 connection.disconnect()
-                return response.toDomain()
+                return@withContext Result.success(response.toDomain())
             } else {
                 connection.disconnect()
-                return defaultConfiguration
+                return@withContext Result.failure(InvalidResponseCodeException(responseCode))
             }
         } catch (e: Exception) {
-            return defaultConfiguration
+            return@withContext Result.failure(e)
         }
     }
 
-}
-
-private fun java.lang.StringBuilder.toDomain(): PriceConfiguration {
-    return Json.decodeFromString(toString())
+    private fun java.lang.StringBuilder.toDomain(): PriceConfiguration {
+        return Json.Default.decodeFromString(toString())
+    }
 }

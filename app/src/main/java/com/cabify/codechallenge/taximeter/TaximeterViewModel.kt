@@ -10,13 +10,14 @@ import com.cabify.codechallenge.tariff.TariffCalculator
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
-class TaximeterViewModel: ViewModel() {
+class TaximeterViewModel(
+    private val tariffCalculator: TariffCalculator,
+): ViewModel() {
 
     val currentFare = MutableStateFlow(0.0)
     val numberOfLuggages = MutableStateFlow(0)
     val isRideInProgress = MutableStateFlow(false)
     private val routePassed = mutableListOf<LocationPoint>()
-    private val tariffCalculator = TariffCalculator()
 
     fun loadTariffs() {
         tariffCalculator.getTariffs()
@@ -35,7 +36,9 @@ class TaximeterViewModel: ViewModel() {
     }
 
     private fun calculateTicketPrice() {
-        currentFare.value = tariffCalculator.calculateTicketPrice(routePassed.toList(), numberOfLuggages.value)
+        currentFare.value = tariffCalculator.calculateTicketPriceSync(
+            routePassed.toList(), numberOfLuggages.value
+        )
     }
 
     private fun finishRide() {

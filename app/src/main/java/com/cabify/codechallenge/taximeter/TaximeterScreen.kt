@@ -13,21 +13,40 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import org.koin.androidx.compose.koinViewModel
 
 @Composable
-fun Taximeter(
-    viewModel: TaximeterViewModel = remember { TaximeterViewModel() },
+fun Taximeter() {
+    val viewModel = koinViewModel<TaximeterViewModel>()
+
+    val currentFare by viewModel.currentFare.collectAsState()
+    val isRideInProgress by viewModel.isRideInProgress.collectAsState()
+    val luggageNumber by viewModel.numberOfLuggages.collectAsState()
+
+    Taximeter(
+        currentFare,
+        isRideInProgress,
+        luggageNumber,
+        { viewModel.loadTariffs() },
+        { viewModel.actionButtonClicked() },
+        { viewModel.addLuggageClicked() }
+    )
+}
+
+@Composable
+private inline fun Taximeter(
+    currentFare: Double,
+    isRideInProgress: Boolean,
+    luggageNumber: Int,
+    crossinline onShown: () -> Unit,
+    crossinline onStartRideClick: () -> Unit,
+    crossinline onAddLuggageClick: () -> Unit,
 ) {
-
-    val currentFare = viewModel.currentFare.collectAsState()
-    val isRideInProgress = viewModel.isRideInProgress.collectAsState()
-    val luggageNumber = viewModel.numberOfLuggages.collectAsState()
-
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -36,31 +55,31 @@ fun Taximeter(
     ) {
 
         LaunchedEffect(key1 = Unit) {
-            viewModel.loadTariffs()
+            onShown()
         }
 
         Spacer(modifier = Modifier.height(16.dp))
 
         // Display the current fare
         Text(
-            text = "Fare: ${currentFare.value}",
+            text = "Fare: $currentFare",
             modifier = Modifier.padding(16.dp)
         )
 
         // Buttons for starting
         Button(
             modifier = Modifier.fillMaxWidth(),
-            onClick = { viewModel.actionButtonClicked() },
-            enabled = !isRideInProgress.value) {
+            onClick = { onStartRideClick() },
+            enabled = !isRideInProgress
+        ) {
             Text(
-                text = if (isRideInProgress.value) {
+                text = if (isRideInProgress) {
                     "OnGoing"
                 } else {
                     "Start Ride"
                 },
             )
         }
-
 
         // Buttons for applying discounts and surcharges
         Row(
@@ -69,13 +88,13 @@ fun Taximeter(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
 
-            Button(onClick = { viewModel.addLuggageClicked() }) {
+            Button(onClick = { onAddLuggageClick() }) {
                 Text("Add Luggage")
             }
 
             Text(
                 modifier = Modifier.align(Alignment.CenterVertically),
-                text = "Number of Luggages: ${luggageNumber.value}"
+                text = "Number of Luggages: $luggageNumber"
             )
         }
     }
@@ -84,5 +103,11 @@ fun Taximeter(
 @Composable
 @Preview(showBackground = true)
 fun PreviewTaximeter() {
-    Taximeter()
+    Taximeter(
+        currentFare = 10.5,
+        isRideInProgress = false,
+        luggageNumber = 3,
+        {},
+        {},
+        {})
 }

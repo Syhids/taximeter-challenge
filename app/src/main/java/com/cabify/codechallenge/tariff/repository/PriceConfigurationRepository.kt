@@ -1,0 +1,35 @@
+package com.cabify.codechallenge.tariff.repository
+
+import com.cabify.codechallenge.tariff.model.PriceConfiguration
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.launch
+
+class PriceConfigurationRepository() {
+    companion object {
+        private val defaultConfiguration = PriceConfiguration(
+            pricePerKm = 0.1,
+            pricePerSecond = 0.027,
+        )
+    }
+
+    private var cachedPriceConfiguration: PriceConfiguration? = null
+    private val remoteDataSource: PriceConfigurationRemoteDataSource =
+        PriceConfigurationRemoteDataSource()
+
+    suspend fun load(): PriceConfiguration {
+        if (cachedPriceConfiguration == null) {
+            val result = remoteDataSource.load()
+            cachedPriceConfiguration = result.getOrElse { defaultConfiguration }
+        }
+        return cachedPriceConfiguration!!
+    }
+
+    fun loadAsync() {
+        GlobalScope.launch {
+            load()
+        }
+    }
+}
+
+class InvalidResponseCodeException(responseCode: Int) :
+    RuntimeException("Invalid response code: $responseCode")
