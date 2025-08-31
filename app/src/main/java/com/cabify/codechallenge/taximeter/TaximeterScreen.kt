@@ -72,7 +72,7 @@ private fun TopRow(icon: Painter, title: String, value: String) {
 
         Text(
             text = title,
-            style = MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.typography.headlineSmall,
             modifier = Modifier.defaultMinSize(98.dp)
         )
 
@@ -128,7 +128,7 @@ private inline fun Taximeter(
                 onShown()
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(32.dp))
 
             TopRow(
                 icon = painterResource(R.drawable.rounded_av_timer_24),
@@ -144,7 +144,7 @@ private inline fun Taximeter(
                 value = distance
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(40.dp))
 
             Header("Supplements")
 
@@ -184,10 +184,10 @@ private inline fun Taximeter(
 
 @Composable
 private fun Header(text: String) {
-    Text(text, style = MaterialTheme.typography.headlineSmall)
+    Text(text, style = MaterialTheme.typography.titleLarge)
     Spacer(modifier = Modifier.height(4.dp))
     HorizontalDivider()
-    Spacer(modifier = Modifier.height(16.dp))
+    Spacer(modifier = Modifier.height(8.dp))
 }
 
 @Composable
