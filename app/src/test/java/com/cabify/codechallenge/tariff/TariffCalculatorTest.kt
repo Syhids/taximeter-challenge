@@ -34,7 +34,7 @@ class TariffCalculatorTest {
         return TariffCalculator(repo, distanceCalculatorInMeters = distanceCalculatorInMeters)
     }
 
-    fun createRoutePoint(lat: Double, lon: Double, timestamp: Long = 0L) = LocationPoint(
+    fun createRoutePoint(lat: Double = 0.0, lon: Double = 0.0, timestamp: Long = 0L) = LocationPoint(
         lat = lat,
         long = lon,
         zone = "",
@@ -43,7 +43,7 @@ class TariffCalculatorTest {
 
     @Test
     fun givenValidPricePerKm_whenCalculatingTariff_shouldReturnCorrectly() = runTest {
-        // Faked, we don't want to test the Android implementation, and this test runs on the JVM
+        // Distance calculation is stubbed, we don't want to test the Android implementation, and this test runs on the JVM
         val alwaysOneKmPerRouteSegmentDistanceCalculator = { p1: LocationPoint, p2: LocationPoint -> 1000.0f }
         val routeWith2Km = listOf(
             createRoutePoint(0.0, 0.0),
@@ -56,5 +56,22 @@ class TariffCalculatorTest {
         val tariffCents = sut.calculateTicketPrice(routeWith2Km, luggageUnits = 0)
 
         assertEquals(20, tariffCents)
+    }
+
+    private val noDistanceCalculation = { p1: LocationPoint, p2: LocationPoint -> 0.0f }
+
+    @Test
+    fun givenValidPricePerSecond_whenCalculatingTariff_shouldReturnCorrectly() = runTest {
+        val routeOf50Seconds = listOf(
+            createRoutePoint(timestamp = 0L),
+            createRoutePoint(timestamp = 6_000L),
+            createRoutePoint(timestamp = 50_000L),
+        )
+        val remoteDataSource = givenApiReturns(pricePerSecond = 0.02)
+        val sut = createSut(remoteDataSource, noDistanceCalculation)
+
+        val tariffCents = sut.calculateTicketPrice(routeOf50Seconds, luggageUnits = 0)
+
+        assertEquals(100, tariffCents)
     }
 }

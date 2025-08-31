@@ -10,6 +10,7 @@ typealias Cents = Int
 typealias Euros = Double
 typealias Km = Double
 typealias Meters = Float
+typealias Seconds = Int // We have max ~68 years. Enough!
 
 private fun distanceToInMetersAndroid(start: LocationPoint, end: LocationPoint): Meters {
     val ret = FloatArray(1)
@@ -25,13 +26,23 @@ class TariffCalculator(
         routePassed: List<LocationPoint>,
         luggageUnits: Int = 0
     ): Cents = withContext(Dispatchers.Default) {
-        val eurosPerKm: Euros = priceConfigurationRepository.load().pricePerKm
-        val priceOfDistance: Cents = (routePassed.calculateDistanceKmInZone() * eurosPerKm * 100).toInt()
+        val priceConfiguration = priceConfigurationRepository.load()
+        val eurosPerKm: Euros = priceConfiguration.pricePerKm
+        val eurosPerSecond: Euros = priceConfiguration.pricePerSecond
+        val priceOfDistance: Cents = (routePassed.calculateDistanceInZoneKm() * eurosPerKm * 100).toInt()
+        val pricePerTotalTime: Cents = (routePassed.calculateTotalTimeSeconds() * eurosPerSecond * 100).toInt()
         val priceOfLuggages: Cents = (luggageUnits.pricePerLuggage(5.0) * 100).toInt()
-        return@withContext priceOfDistance + priceOfLuggages
+        return@withContext priceOfDistance + pricePerTotalTime + priceOfLuggages
     }
 
-    fun List<LocationPoint>.calculateDistanceKmInZone(): Km {
+    fun List<LocationPoint>.calculateTotalTimeSeconds(): Seconds {
+        if (this.size < 2) return 0
+        val start = this.first()
+        val end = this.last()
+        return ((end.timestamp - start.timestamp) / 1000).toInt() // convert to seconds
+    }
+
+    fun List<LocationPoint>.calculateDistanceInZoneKm(): Km {
         val filteredList = this
         var distanceMeters: Meters = 0f
         for (i in 0 until filteredList.size - 1) {
