@@ -4,12 +4,17 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -17,11 +22,14 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.cabify.codechallenge.R
+import com.cabify.codechallenge.ui.theme.CodeChallengeTheme
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
@@ -42,23 +50,36 @@ fun Taximeter() {
         luggageNumber,
         { viewModel.onShown() },
         { viewModel.actionButtonClicked() },
-        { viewModel.addLuggageClicked() }
+        { viewModel.addLuggageClicked() },
+        { viewModel.removeLuggageClicked() },
     )
 }
 
 @Composable
-private fun TopRow(title: String, value: String) {
+private fun TopRow(icon: Painter, title: String, value: String) {
     Row(
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.Start,
+        verticalAlignment = Alignment.CenterVertically,
     ) {
+        Icon(
+            icon, contentDescription = title,
+            tint = MaterialTheme.colorScheme.primary
+        )
+
+        Spacer(Modifier.width(4.dp))
+
         Text(
             text = title,
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.defaultMinSize(98.dp)
         )
 
         Spacer(modifier = Modifier.width(16.dp))
 
         Text(
             text = value,
+            style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.End,
             modifier = Modifier.weight(1f),
         )
@@ -75,12 +96,12 @@ private inline fun Taximeter(
     crossinline onShown: () -> Unit,
     crossinline onStartRideClick: () -> Unit,
     crossinline onAddLuggageClick: () -> Unit,
+    crossinline onRemoveLuggageClick: () -> Unit,
 ) {
     Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
     ) {
 
         LaunchedEffect(key1 = Unit) {
@@ -89,16 +110,51 @@ private inline fun Taximeter(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        TopRow(stringResource(R.string.time_as_duration), time)
+        TopRow(
+            icon = painterResource(R.drawable.rounded_av_timer_24),
+            title = stringResource(R.string.time_as_duration),
+            value = time
+        )
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        TopRow(stringResource(R.string.distance), distance)
+        TopRow(
+            icon = painterResource(R.drawable.rounded_conversion_path_24),
+            title = stringResource(R.string.distance),
+            value = distance
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Header("Supplements")
+
+        Row(
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                painterResource(R.drawable.rounded_checked_bag_24), contentDescription = "Luggage",
+                tint = MaterialTheme.colorScheme.primary
+            )
+            Spacer(Modifier.width(4.dp))
+            Text("Luggage", modifier = Modifier.weight(1f))
+            Spacer(Modifier.width(16.dp))
+
+            IconButton(onClick = { onRemoveLuggageClick() }, enabled = luggageNumber > 0) {
+                Icon(painterResource(R.drawable.rounded_remove_24), contentDescription = "Remove")
+            }
+
+            Text("$luggageNumber")
+
+            IconButton(onClick = { onAddLuggageClick() }) {
+                Icon(painterResource(R.drawable.rounded_add_24), contentDescription = "Add")
+            }
+        }
 
         // Display the current fare
         Text(
             text = stringResource(R.string.fare_is_x, currentFare),
-            modifier = Modifier.padding(16.dp)
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.padding(16.dp).align(Alignment.CenterHorizontally)
         )
 
         // Buttons for starting
@@ -115,36 +171,30 @@ private inline fun Taximeter(
                 },
             )
         }
-
-        // Buttons for applying discounts and surcharges
-        Row(
-            modifier = Modifier
-                .fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-
-            Button(onClick = { onAddLuggageClick() }) {
-                Text(stringResource(R.string.add_luggage))
-            }
-
-            Text(
-                modifier = Modifier.align(Alignment.CenterVertically),
-                text = stringResource(R.string.number_of_luggages_is_x, luggageNumber)
-            )
-        }
     }
+}
+
+@Composable
+private fun Header(text: String) {
+    Text(text, style = MaterialTheme.typography.headlineSmall)
+    Spacer(modifier = Modifier.height(4.dp))
+    HorizontalDivider()
+    Spacer(modifier = Modifier.height(16.dp))
 }
 
 @Composable
 @Preview(showBackground = true)
 fun PreviewTaximeter() {
-    Taximeter(
-        currentFare = "10.5",
-        time = "1m 30s",
-        distance = "2.5 km",
-        isRideInProgress = false,
-        luggageNumber = 3,
-        {},
-        {},
-        {})
+    CodeChallengeTheme {
+        Taximeter(
+            currentFare = "10.5",
+            time = "1m 30s",
+            distance = "2.5 km",
+            isRideInProgress = false,
+            luggageNumber = 3,
+            {},
+            {},
+            {},
+            {})
+    }
 }

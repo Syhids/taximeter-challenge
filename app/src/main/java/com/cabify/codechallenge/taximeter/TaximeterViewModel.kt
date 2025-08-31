@@ -92,6 +92,16 @@ class TaximeterViewModel(
         }
     }
 
+    fun removeLuggageClicked() {
+        if (numberOfLuggages.value > 0) {
+            numberOfLuggages.value -= 1
+
+            viewModelScope.launch {
+                refreshTicketPrice()
+            }
+        }
+    }
+
     fun actionButtonClicked() {
         if (isRideInProgress.value) {
             finishRide()
