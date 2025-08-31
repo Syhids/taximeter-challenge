@@ -15,6 +15,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -98,77 +99,84 @@ private inline fun Taximeter(
     crossinline onAddLuggageClick: () -> Unit,
     crossinline onRemoveLuggageClick: () -> Unit,
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-    ) {
-
-        LaunchedEffect(key1 = Unit) {
-            onShown()
+    Scaffold(
+        bottomBar = {
+            Button(
+                modifier = Modifier
+                    .padding(16.dp, 0.dp, 16.dp, 8.dp)
+                    .fillMaxWidth(),
+                onClick = { onStartRideClick() },
+                enabled = !isRideInProgress
+            ) {
+                Text(
+                    text = if (isRideInProgress) {
+                        stringResource(R.string.ride_status_ongoing)
+                    } else {
+                        stringResource(R.string.action_start_ride)
+                    },
+                )
+            }
         }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        TopRow(
-            icon = painterResource(R.drawable.rounded_av_timer_24),
-            title = stringResource(R.string.time_as_duration),
-            value = time
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        TopRow(
-            icon = painterResource(R.drawable.rounded_conversion_path_24),
-            title = stringResource(R.string.distance),
-            value = distance
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        Header("Supplements")
-
-        Row(
-            verticalAlignment = Alignment.CenterVertically
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp, 16.dp, 16.dp, innerPadding.calculateBottomPadding()),
         ) {
-            Icon(
-                painterResource(R.drawable.rounded_checked_bag_24), contentDescription = "Luggage",
-                tint = MaterialTheme.colorScheme.primary
+
+            LaunchedEffect(key1 = Unit) {
+                onShown()
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            TopRow(
+                icon = painterResource(R.drawable.rounded_av_timer_24),
+                title = stringResource(R.string.time_as_duration),
+                value = time
             )
-            Spacer(Modifier.width(4.dp))
-            Text("Luggage", modifier = Modifier.weight(1f))
-            Spacer(Modifier.width(16.dp))
 
-            IconButton(onClick = { onRemoveLuggageClick() }, enabled = luggageNumber > 0) {
-                Icon(painterResource(R.drawable.rounded_remove_24), contentDescription = "Remove")
+            Spacer(modifier = Modifier.height(8.dp))
+
+            TopRow(
+                icon = painterResource(R.drawable.rounded_conversion_path_24),
+                title = stringResource(R.string.distance),
+                value = distance
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Header("Supplements")
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    painterResource(R.drawable.rounded_checked_bag_24), contentDescription = "Luggage",
+                    tint = MaterialTheme.colorScheme.primary
+                )
+                Spacer(Modifier.width(4.dp))
+                Text("Luggage", modifier = Modifier.weight(1f))
+                Spacer(Modifier.width(16.dp))
+
+                IconButton(onClick = { onRemoveLuggageClick() }, enabled = luggageNumber > 0) {
+                    Icon(painterResource(R.drawable.rounded_remove_24), contentDescription = "Remove")
+                }
+
+                Text("$luggageNumber")
+
+                IconButton(onClick = { onAddLuggageClick() }) {
+                    Icon(painterResource(R.drawable.rounded_add_24), contentDescription = "Add")
+                }
             }
 
-            Text("$luggageNumber")
-
-            IconButton(onClick = { onAddLuggageClick() }) {
-                Icon(painterResource(R.drawable.rounded_add_24), contentDescription = "Add")
-            }
-        }
-
-        // Display the current fare
-        Text(
-            text = stringResource(R.string.fare_is_x, currentFare),
-            style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.padding(16.dp).align(Alignment.CenterHorizontally)
-        )
-
-        // Buttons for starting
-        Button(
-            modifier = Modifier.fillMaxWidth(),
-            onClick = { onStartRideClick() },
-            enabled = !isRideInProgress
-        ) {
+            // Display the current fare
             Text(
-                text = if (isRideInProgress) {
-                    stringResource(R.string.ride_status_ongoing)
-                } else {
-                    stringResource(R.string.action_start_ride)
-                },
+                text = stringResource(R.string.fare_is_x, currentFare),
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier
+                    .padding(16.dp)
+                    .align(Alignment.CenterHorizontally)
             )
         }
     }
