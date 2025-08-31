@@ -53,7 +53,7 @@ class TariffCalculatorTest {
         val remoteDataSource = givenApiReturns(pricePerKm = 0.1)
         val sut = createSut(remoteDataSource, alwaysOneKmPerRouteSegmentDistanceCalculator)
 
-        val tariffCents = sut.calculateTicketPrice(routeWith2Km, luggageUnits = 0)
+        val tariffCents = sut.calculateTicketPrice(routeWith2Km, luggageUnits = 0).totalPriceCents
 
         assertEquals(20, tariffCents)
     }
@@ -70,7 +70,7 @@ class TariffCalculatorTest {
         val remoteDataSource = givenApiReturns(pricePerSecond = 0.02)
         val sut = createSut(remoteDataSource, noDistanceCalculation)
 
-        val tariffCents = sut.calculateTicketPrice(routeOf50Seconds, luggageUnits = 0)
+        val tariffCents = sut.calculateTicketPrice(routeOf50Seconds, luggageUnits = 0).totalPriceCents
 
         assertEquals(100, tariffCents)
     }

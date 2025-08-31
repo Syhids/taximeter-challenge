@@ -22,17 +22,30 @@ class TariffCalculator(
     val priceConfigurationRepository: PriceConfigurationRepository,
     val distanceCalculatorInMeters: (LocationPoint, LocationPoint) -> Meters = ::distanceToInMetersAndroid
 ) {
+    data class TariffResult(
+        val totalPriceCents: Cents,
+        val distanceKm: Km,
+        val totalTimeSeconds: Seconds,
+    )
+
     suspend fun calculateTicketPrice(
         routePassed: List<LocationPoint>,
         luggageUnits: Int = 0
-    ): Cents = withContext(Dispatchers.Default) {
+    ): TariffResult = withContext(Dispatchers.Default) {
         val priceConfiguration = priceConfigurationRepository.load()
         val eurosPerKm: Euros = priceConfiguration.pricePerKm
         val eurosPerSecond: Euros = priceConfiguration.pricePerSecond
-        val priceOfDistance: Cents = (routePassed.calculateDistanceInZoneKm() * eurosPerKm * 100).toInt()
-        val pricePerTotalTime: Cents = (routePassed.calculateTotalTimeSeconds() * eurosPerSecond * 100).toInt()
+        val distanceKm = routePassed.calculateDistanceInZoneKm()
+        val totalTimeSeconds = routePassed.calculateTotalTimeSeconds()
+        val priceOfDistance: Cents = (distanceKm * eurosPerKm * 100).toInt()
+        val pricePerTotalTime: Cents = (totalTimeSeconds * eurosPerSecond * 100).toInt()
         val priceOfLuggages: Cents = (luggageUnits.pricePerLuggage(5.0) * 100).toInt()
-        return@withContext priceOfDistance + pricePerTotalTime + priceOfLuggages
+
+        return@withContext TariffResult(
+            totalPriceCents = priceOfDistance + pricePerTotalTime + priceOfLuggages,
+            distanceKm = distanceKm,
+            totalTimeSeconds = totalTimeSeconds,
+        )
     }
 
     fun List<LocationPoint>.calculateTotalTimeSeconds(): Seconds {
