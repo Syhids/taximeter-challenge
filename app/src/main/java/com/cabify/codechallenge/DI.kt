@@ -1,7 +1,9 @@
 package com.cabify.codechallenge
 
 import com.cabify.codechallenge.tariff.TariffCalculator
+import com.cabify.codechallenge.tariff.repository.PriceConfigurationDataSource
 import com.cabify.codechallenge.tariff.repository.PriceConfigurationRepository
+import com.cabify.codechallenge.tariff.repository.RemotePriceConfigurationDataSource
 import com.cabify.codechallenge.taximeter.TaximeterViewModel
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
@@ -14,7 +16,8 @@ object DI {
                 priceConfigurationRepository = get()
             )
         }
-        single { TariffCalculator(get()) }
-        single { PriceConfigurationRepository() }
+        single { TariffCalculator(priceConfigurationRepository = get()) }
+        single { PriceConfigurationRepository(remoteDataSource = get()) }
+        single<PriceConfigurationDataSource> { RemotePriceConfigurationDataSource() }
     }
 }

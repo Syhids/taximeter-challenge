@@ -6,7 +6,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
-class PriceConfigurationRepository() {
+class PriceConfigurationRepository(
+    private val remoteDataSource: PriceConfigurationDataSource
+) {
     companion object {
         private val defaultConfiguration = PriceConfiguration(
             pricePerKm = 0.1,
@@ -17,8 +19,6 @@ class PriceConfigurationRepository() {
     private val backgroundScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     private var cachedPriceConfiguration: PriceConfiguration? = null
-    private val remoteDataSource: PriceConfigurationRemoteDataSource =
-        PriceConfigurationRemoteDataSource()
 
     suspend fun load(): PriceConfiguration {
         if (cachedPriceConfiguration == null) {

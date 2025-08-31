@@ -10,8 +10,12 @@ import java.net.HttpURLConnection
 import java.net.URI
 import java.net.URL
 
-class PriceConfigurationRemoteDataSource {
-    suspend fun load(): Result<PriceConfiguration> = withContext(Dispatchers.IO) {
+interface PriceConfigurationDataSource {
+    suspend fun load(): Result<PriceConfiguration>
+}
+
+class RemotePriceConfigurationDataSource : PriceConfigurationDataSource {
+    override suspend fun load(): Result<PriceConfiguration> = withContext(Dispatchers.IO) {
         val apiUrl =
             "https://gist.githubusercontent.com/alhimacabify/a535399cd77a94f1b67e50d2d41258e1/raw/5bdccd0a0f060d23325d613fb513f942ad9315b0/priceconfig.json" //API endpoint
 

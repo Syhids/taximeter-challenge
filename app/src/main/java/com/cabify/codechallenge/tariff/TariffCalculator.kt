@@ -9,7 +9,7 @@ typealias Cents = Int
 typealias Euros = Double
 
 class TariffCalculator(
-    val priceConfigurationRepository: PriceConfigurationRepository = PriceConfigurationRepository(),
+    val priceConfigurationRepository: PriceConfigurationRepository,
 ) {
     suspend fun calculateTicketPrice(
         routePassed: List<LocationPoint>,
