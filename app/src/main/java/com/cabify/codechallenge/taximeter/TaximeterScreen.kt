@@ -17,9 +17,11 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.cabify.codechallenge.R
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
@@ -87,15 +89,15 @@ private inline fun Taximeter(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        TopRow("Time", time)
+        TopRow(stringResource(R.string.time_as_duration), time)
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        TopRow("Distance", distance)
+        TopRow(stringResource(R.string.distance), distance)
 
         // Display the current fare
         Text(
-            text = "Fare: $currentFare",
+            text = stringResource(R.string.fare_is_x, currentFare),
             modifier = Modifier.padding(16.dp)
         )
 
@@ -107,9 +109,9 @@ private inline fun Taximeter(
         ) {
             Text(
                 text = if (isRideInProgress) {
-                    "OnGoing"
+                    stringResource(R.string.ride_status_ongoing)
                 } else {
-                    "Start Ride"
+                    stringResource(R.string.action_start_ride)
                 },
             )
         }
@@ -122,12 +124,12 @@ private inline fun Taximeter(
         ) {
 
             Button(onClick = { onAddLuggageClick() }) {
-                Text("Add Luggage")
+                Text(stringResource(R.string.add_luggage))
             }
 
             Text(
                 modifier = Modifier.align(Alignment.CenterVertically),
-                text = "Number of Luggages: $luggageNumber"
+                text = stringResource(R.string.number_of_luggages_is_x, luggageNumber)
             )
         }
     }

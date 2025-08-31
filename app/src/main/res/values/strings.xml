@@ -5,4 +5,11 @@
     <string name="route_2">Route 2</string>
     <string name="route_3">Route 3</string>
     <string name="velocity_calculator">Velocity Calculator</string>
+    <string name="time_as_duration">Time</string>
+    <string name="distance">Distance</string>
+    <string name="fare_is_x">Fare: %1$s</string>
+    <string name="ride_status_ongoing">OnGoing</string>
+    <string name="action_start_ride">Start Ride</string>
+    <string name="add_luggage">Add Luggage</string>
+    <string name="number_of_luggages_is_x">Number of Luggages: %1$d</string>
 </resources>
