@@ -146,27 +146,27 @@ private inline fun Taximeter(
 
             Spacer(modifier = Modifier.height(40.dp))
 
-            Header("Supplements")
+            Header(stringResource(R.string.supplements))
 
             Row(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
-                    painterResource(R.drawable.rounded_checked_bag_24), contentDescription = "Luggage",
+                    painterResource(R.drawable.rounded_checked_bag_24), contentDescription = stringResource(R.string.luggage),
                     tint = MaterialTheme.colorScheme.primary
                 )
                 Spacer(Modifier.width(4.dp))
-                Text("Luggage", modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.luggage), modifier = Modifier.weight(1f))
                 Spacer(Modifier.width(16.dp))
 
                 IconButton(onClick = { onRemoveLuggageClick() }, enabled = luggageNumber > 0) {
-                    Icon(painterResource(R.drawable.rounded_remove_24), contentDescription = "Remove")
+                    Icon(painterResource(R.drawable.rounded_remove_24), contentDescription = stringResource(R.string.remove))
                 }
 
                 Text("$luggageNumber")
 
                 IconButton(onClick = { onAddLuggageClick() }) {
-                    Icon(painterResource(R.drawable.rounded_add_24), contentDescription = "Add")
+                    Icon(painterResource(R.drawable.rounded_add_24), contentDescription = stringResource(R.string.add))
                 }
             }
 
