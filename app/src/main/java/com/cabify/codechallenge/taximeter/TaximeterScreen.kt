@@ -129,6 +129,7 @@ private inline fun Taximeter(
                 icon = painterResource(R.drawable.rounded_checked_bag_24),
                 text = stringResource(R.string.luggage),
                 amount = luggageNumber,
+                editable = isRideInProgress,
                 onRemoveClick = { onRemoveLuggageClick() },
                 onAddClick = { onAddLuggageClick() },
             )
@@ -213,7 +214,14 @@ private fun TopRow(icon: Painter, title: String, value: String) {
 }
 
 @Composable
-private fun SupplementRow(icon: Painter, text: String, amount: Int, onRemoveClick: () -> Unit, onAddClick: () -> Unit) {
+private fun SupplementRow(
+    icon: Painter,
+    text: String,
+    amount: Int,
+    editable: Boolean,
+    onRemoveClick: () -> Unit,
+    onAddClick: () -> Unit
+) {
     Row(
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -222,13 +230,13 @@ private fun SupplementRow(icon: Painter, text: String, amount: Int, onRemoveClic
         Text(text, modifier = Modifier.weight(1f))
         Spacer(Modifier.width(16.dp))
 
-        IconButton(onClick = { onRemoveClick() }, enabled = amount > 0) {
+        IconButton(onClick = { onRemoveClick() }, enabled = editable && amount > 0) {
             Icon(painterResource(R.drawable.rounded_remove_24), contentDescription = stringResource(R.string.remove))
         }
 
         Text("$amount", style = MaterialTheme.typography.labelLarge)
 
-        IconButton(onClick = { onAddClick() }) {
+        IconButton(onClick = { onAddClick() }, enabled = editable) {
             Icon(painterResource(R.drawable.rounded_add_24), contentDescription = stringResource(R.string.add))
         }
     }
