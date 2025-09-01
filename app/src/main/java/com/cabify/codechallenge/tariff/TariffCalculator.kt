@@ -26,6 +26,9 @@ class TariffCalculator(
         val totalPriceCents: Cents,
         val distanceKm: Km,
         val totalTimeSeconds: Seconds,
+        val priceOfDistanceCents: Cents,
+        val pricePerTotalTimeCents: Cents,
+        val priceOfLuggagesCents: Cents,
     )
 
     suspend fun calculateTicketPrice(
@@ -42,6 +45,9 @@ class TariffCalculator(
         val priceOfLuggages: Cents = (luggageUnits.pricePerLuggage(5.0) * 100).toInt()
 
         return@withContext TariffResult(
+            priceOfDistanceCents = priceOfDistance,
+            pricePerTotalTimeCents = pricePerTotalTime,
+            priceOfLuggagesCents = priceOfLuggages,
             totalPriceCents = priceOfDistance + pricePerTotalTime + priceOfLuggages,
             distanceKm = distanceKm,
             totalTimeSeconds = totalTimeSeconds,

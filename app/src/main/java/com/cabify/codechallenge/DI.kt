@@ -13,7 +13,8 @@ object DI {
         viewModel {
             TaximeterViewModel(
                 tariffCalculator = get(),
-                priceConfigurationRepository = get()
+                priceConfigurationRepository = get(),
+                stringProvider = get(),
             )
         }
         single { TariffCalculator(priceConfigurationRepository = get()) }

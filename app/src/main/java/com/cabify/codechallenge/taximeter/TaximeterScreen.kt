@@ -1,5 +1,7 @@
 package com.cabify.codechallenge.taximeter
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -26,10 +29,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.cabify.codechallenge.R
+import com.cabify.codechallenge.taximeter.TaximeterViewModel.PriceBreakdownState
+import com.cabify.codechallenge.taximeter.TaximeterViewModel.PriceBreakdownState.PriceBreakdownItem
 import com.cabify.codechallenge.ui.theme.CodeChallengeTheme
 import org.koin.androidx.compose.koinViewModel
 
@@ -37,16 +44,16 @@ import org.koin.androidx.compose.koinViewModel
 fun Taximeter() {
     val viewModel = koinViewModel<TaximeterViewModel>()
 
-    val currentFare by viewModel.currentFare.collectAsState()
+    val priceBreakdownState by viewModel.priceBreakdownState.collectAsState()
     val time by viewModel.rideTime.collectAsState()
     val distance by viewModel.rideDistance.collectAsState()
     val isRideInProgress by viewModel.isRideInProgress.collectAsState()
     val luggageNumber by viewModel.numberOfLuggages.collectAsState()
 
     Taximeter(
-        currentFare,
         time,
         distance,
+        priceBreakdownState,
         isRideInProgress,
         luggageNumber,
         { viewModel.onShown() },
@@ -58,9 +65,9 @@ fun Taximeter() {
 
 @Composable
 private inline fun Taximeter(
-    currentFare: String,
     time: String,
     distance: String,
+    priceBreakdownState: PriceBreakdownState,
     isRideInProgress: Boolean,
     luggageNumber: Int,
     crossinline onShown: () -> Unit,
@@ -125,15 +132,50 @@ private inline fun Taximeter(
                 onAddClick = { onAddLuggageClick() },
             )
 
-            // Display the current fare
-            Text(
-                text = stringResource(R.string.fare_is_x, currentFare),
-                style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier
-                    .padding(16.dp)
-                    .align(Alignment.CenterHorizontally)
-            )
+            Spacer(modifier = Modifier.height(32.dp))
+
+            AnimatedVisibility(priceBreakdownState is PriceBreakdownState.Loaded) {
+                Column {
+                    when (priceBreakdownState) {
+                        PriceBreakdownState.Empty -> {}
+                        is PriceBreakdownState.Loaded -> {
+                            Header(stringResource(R.string.price_breakdown))
+                            val priceBreakdownItems = priceBreakdownState.items
+                            priceBreakdownItems.forEachIndexed { index, item ->
+                                PriceBreakdownRow(item.titleText, item.valueText)
+                                if (index != priceBreakdownItems.lastIndex) {
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
+    }
+}
+
+@Composable
+private fun PriceBreakdownRow(title: String, value: String) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .background(
+                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
+                shape = RoundedCornerShape(2.dp)
+            )
+            .padding(8.dp, 4.dp)
+    ) {
+        Text(
+            text = title,
+            overflow = TextOverflow.MiddleEllipsis,
+            modifier = Modifier.weight(1f)
+        )
+        Text(
+            text = value,
+            fontWeight = FontWeight.SemiBold,
+            textAlign = TextAlign.End,
+        )
     }
 }
 
@@ -145,7 +187,8 @@ private fun TopRow(icon: Painter, title: String, value: String) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
-            icon, contentDescription = title,
+            icon,
+            contentDescription = title,
             tint = MaterialTheme.colorScheme.primary
         )
 
@@ -203,9 +246,13 @@ private fun Header(text: String) {
 fun PreviewTaximeter() {
     CodeChallengeTheme {
         Taximeter(
-            currentFare = "10.5",
             time = "1m 30s",
             distance = "2.5 km",
+            priceBreakdownState = PriceBreakdownState.Loaded(
+                listOf(
+                    PriceBreakdownItem("Total:", "5.20 €")
+                )
+            ),
             isRideInProgress = false,
             luggageNumber = 3,
             {},

@@ -1,14 +1,16 @@
 package com.cabify.codechallenge.taximeter
 
-import android.text.format.Formatter
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.cabify.codechallenge.R
+import com.cabify.codechallenge.StringProvider
 import com.cabify.codechallenge.location.ExecutionConfiguration
 import com.cabify.codechallenge.location.LocationPoint
 import com.cabify.codechallenge.location.LocationProvider
 import com.cabify.codechallenge.location.Route
 import com.cabify.codechallenge.tariff.TariffCalculator
 import com.cabify.codechallenge.tariff.repository.PriceConfigurationRepository
+import com.cabify.codechallenge.taximeter.TaximeterViewModel.PriceBreakdownState.PriceBreakdownItem
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import java.text.NumberFormat
@@ -18,8 +20,18 @@ import kotlin.String
 
 class TaximeterViewModel(
     private val tariffCalculator: TariffCalculator,
-    private val priceConfigurationRepository: PriceConfigurationRepository
+    private val priceConfigurationRepository: PriceConfigurationRepository,
+    private val stringProvider: StringProvider,
 ) : ViewModel() {
+
+    sealed class PriceBreakdownState {
+        data object Empty : PriceBreakdownState()
+        data class Loaded(
+            var items: List<PriceBreakdownItem>,
+        ) : PriceBreakdownState()
+
+        data class PriceBreakdownItem(val titleText: String, val valueText: String)
+    }
 
     // Hardcoded currency since we are receiving Euros from backend
     private val euroFormatter = NumberFormat.getCurrencyInstance(Locale.getDefault())
@@ -48,12 +60,13 @@ class TaximeterViewModel(
         else -> distanceFormatter(km)
     }
 
-    val currentFare = MutableStateFlow(formatPrice(0))
     val rideTime = MutableStateFlow(formatTime(0))
     val rideDistance = MutableStateFlow(formatDistance(0.0))
     val numberOfLuggages = MutableStateFlow(0)
     val isRideInProgress = MutableStateFlow(false)
     private val routePassed = mutableListOf<LocationPoint>()
+
+    val priceBreakdownState = MutableStateFlow<PriceBreakdownState>(PriceBreakdownState.Empty)
 
     fun onShown() {
         priceConfigurationRepository.loadAsync()
@@ -75,9 +88,38 @@ class TaximeterViewModel(
         val result = tariffCalculator.calculateTicketPrice(
             routePassed.toList(), numberOfLuggages.value
         )
-        currentFare.value = formatPrice(result.totalPriceCents)
-        rideTime.value = formatTime(result.totalTimeSeconds)
-        rideDistance.value = formatDistance(result.distanceKm)
+
+        val distanceFormatted = formatDistance(result.distanceKm)
+        val timeFormatted = formatTime(result.totalTimeSeconds)
+        val totalPriceFormatted = formatPrice(result.totalPriceCents)
+
+        priceBreakdownState.value = PriceBreakdownState.Loaded(
+            buildList {
+                add(
+                    PriceBreakdownItem(
+                        stringProvider.getString(R.string.distance_cost_per_x_is, distanceFormatted),
+                        formatPrice(result.priceOfDistanceCents)
+                    )
+                )
+                add(
+                    PriceBreakdownItem(
+                        stringProvider.getString(R.string.time_cost_per_x_is, timeFormatted),
+                        formatPrice(result.pricePerTotalTimeCents)
+                    )
+                )
+                if (result.priceOfLuggagesCents > 0) {
+                    add(
+                        PriceBreakdownItem(
+                            stringProvider.getString(R.string.luggage_per_x_is, numberOfLuggages.value),
+                            formatPrice(result.priceOfLuggagesCents)
+                        )
+                    )
+                }
+                add(PriceBreakdownItem("Total:", totalPriceFormatted))
+            }
+        )
+        rideTime.value = timeFormatted
+        rideDistance.value = distanceFormatted
     }
 
     private fun finishRide() {
