@@ -1,5 +1,6 @@
 package com.cabify.codechallenge.taximeter
 
+import android.content.res.Configuration
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -225,7 +226,7 @@ private fun SupplementRow(icon: Painter, text: String, amount: Int, onRemoveClic
             Icon(painterResource(R.drawable.rounded_remove_24), contentDescription = stringResource(R.string.remove))
         }
 
-        Text("$amount")
+        Text("$amount", style = MaterialTheme.typography.labelLarge)
 
         IconButton(onClick = { onAddClick() }) {
             Icon(painterResource(R.drawable.rounded_add_24), contentDescription = stringResource(R.string.add))
@@ -241,9 +242,20 @@ private fun Header(text: String) {
     Spacer(modifier = Modifier.height(8.dp))
 }
 
+@Preview(showBackground = true, locale = "es-ES", uiMode = Configuration.UI_MODE_NIGHT_NO)
 @Composable
-@Preview(showBackground = true)
-fun PreviewTaximeter() {
+fun PreviewTaximeterDayMode() {
+    PreviewTaximeter()
+}
+
+@Preview(showBackground = true, locale = "es-ES", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+fun PreviewTaximeterNightMode() {
+    PreviewTaximeter()
+}
+
+@Composable
+private fun PreviewTaximeter() {
     CodeChallengeTheme {
         Taximeter(
             time = "1m 30s",
