@@ -23,9 +23,15 @@ android {
     }
 
     buildTypes {
-        release {
+        debug {
             isMinifyEnabled = false
+            isDebuggable = true
+        }
+        release {
+            isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            //TODO: Add release signing
+            //signingConfig = signingConfigs.getByName("debug")
         }
     }
     compileOptions {

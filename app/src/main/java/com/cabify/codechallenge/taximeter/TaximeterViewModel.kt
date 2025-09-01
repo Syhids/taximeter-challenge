@@ -2,9 +2,9 @@ package com.cabify.codechallenge.taximeter
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.cabify.codechallenge.Configuration
 import com.cabify.codechallenge.R
 import com.cabify.codechallenge.StringProvider
-import com.cabify.codechallenge.location.ExecutionConfiguration
 import com.cabify.codechallenge.location.LocationPoint
 import com.cabify.codechallenge.location.LocationProvider
 import com.cabify.codechallenge.location.Route
@@ -63,7 +63,7 @@ class TaximeterViewModel(
         routePassed.clear()
         isRideInProgress.value = true
         viewModelScope.launch {
-            LocationProvider.getRouteFlow(Route.Route1, ExecutionConfiguration.Default).collect {
+            LocationProvider.getRouteFlow(Route.Route1, Configuration.executionMode).collect {
                 routePassed.add(it)
                 refreshTicketPrice()
             }
