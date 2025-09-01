@@ -43,7 +43,8 @@ class TaximeterViewModel(
 
     private fun formatPrice(cents: Int): String = euroFormatter.format(cents / 100.0)
 
-    private fun formatTime(seconds: Int, timeFormat: TimeFormat): String = taximeterTimeFormatter.format(seconds, timeFormat)
+    private fun formatTime(seconds: Int, timeFormat: TimeFormat): String =
+        taximeterTimeFormatter.format(seconds, timeFormat)
 
     private fun formatDistance(km: Double): String = distanceFormatter.format(km)
 

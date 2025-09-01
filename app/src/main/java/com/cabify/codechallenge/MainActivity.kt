@@ -10,7 +10,7 @@ import androidx.compose.ui.Modifier
 import com.cabify.codechallenge.taximeter.Taximeter
 import com.cabify.codechallenge.ui.theme.CodeChallengeTheme
 
-class MainActivity: ComponentActivity() {
+class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
