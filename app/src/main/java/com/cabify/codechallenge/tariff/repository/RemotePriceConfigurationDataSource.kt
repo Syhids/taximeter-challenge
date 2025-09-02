@@ -1,5 +1,6 @@
 package com.cabify.codechallenge.tariff.repository
 
+import com.cabify.codechallenge.Mockable
 import com.cabify.codechallenge.tariff.model.PriceConfiguration
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -10,15 +11,21 @@ import java.net.HttpURLConnection
 import java.net.URI
 import java.net.URL
 
-interface PriceConfigurationDataSource {
+interface RemotePriceConfigurationDataSource {
     suspend fun load(): Result<PriceConfiguration>
 }
 
-class RemotePriceConfigurationDataSource : PriceConfigurationDataSource {
-    override suspend fun load(): Result<PriceConfiguration> = withContext(Dispatchers.IO) {
-        val apiUrl =
-            "https://gist.githubusercontent.com/alhimacabify/a535399cd77a94f1b67e50d2d41258e1/raw/5bdccd0a0f060d23325d613fb513f942ad9315b0/priceconfig.json" //API endpoint
+@Mockable
+class RealRemotePriceConfigurationDataSource(
+    private val apiUrl: String = "https://gist.githubusercontent.com$path"
+) : RemotePriceConfigurationDataSource {
 
+    companion object {
+        val path =
+            "/alhimacabify/a535399cd77a94f1b67e50d2d41258e1/raw/5bdccd0a0f060d23325d613fb513f942ad9315b0/priceconfig.json"
+    }
+
+    override suspend fun load(): Result<PriceConfiguration> = withContext(Dispatchers.IO) {
         try {
             val url: URL = URI.create(apiUrl).toURL()
             val connection: HttpURLConnection = url.openConnection() as HttpURLConnection
@@ -56,3 +63,6 @@ class RemotePriceConfigurationDataSource : PriceConfigurationDataSource {
         return Json.Default.decodeFromString(toString())
     }
 }
+
+class InvalidResponseCodeException(responseCode: Int) :
+    RuntimeException("Invalid response code: $responseCode")

@@ -6,26 +6,61 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
+private fun DiskPriceConfigurationDataSource.PriceConfigurationDto.map(): PriceConfiguration {
+    return PriceConfiguration(
+        pricePerKm = this.pricePerKm,
+        pricePerSecond = this.pricePerSecond,
+    )
+}
+
+private fun PriceConfiguration.mapToDisk(): DiskPriceConfigurationDataSource.PriceConfigurationDto {
+    return DiskPriceConfigurationDataSource.PriceConfigurationDto(
+        pricePerKm = this.pricePerKm,
+        pricePerSecond = this.pricePerSecond,
+    )
+}
+
 class PriceConfigurationRepository(
-    private val remoteDataSource: PriceConfigurationDataSource
+    private val remoteDataSource: RemotePriceConfigurationDataSource,
+    private val diskDataSource: DiskPriceConfigurationDataSource,
 ) {
-    companion object {
-        private val defaultConfiguration = PriceConfiguration(
-            pricePerKm = 0.1,
-            pricePerSecond = 0.027,
-        )
+    sealed class Result {
+        data class Success(val priceConfiguration: PriceConfiguration) : Result()
+        data class RemoteFailed(val exception: Throwable) : Result()
     }
 
     private val backgroundScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     private var cachedPriceConfiguration: PriceConfiguration? = null
 
-    suspend fun load(): PriceConfiguration {
-        if (cachedPriceConfiguration == null) {
-            val result = remoteDataSource.load()
-            cachedPriceConfiguration = result.getOrElse { defaultConfiguration }
+    // TODO: Implement cache time expiration
+    suspend fun load(): Result {
+        cachedPriceConfiguration?.let {
+            return Result.Success(it)
         }
-        return cachedPriceConfiguration!!
+
+        val diskCache = diskDataSource.load()
+
+        return when (diskCache) {
+            is DiskPriceConfigurationDataSource.DiskResult.NotValid -> {
+                val remoteDataResult = remoteDataSource.load()
+
+                remoteDataResult.fold({ remoteData ->
+                    cachedPriceConfiguration = remoteData
+                    diskDataSource.save(remoteData.mapToDisk())
+                    Result.Success(remoteData)
+                }, { throwable ->
+                    Result.RemoteFailed(throwable)
+                })
+            }
+
+            is DiskPriceConfigurationDataSource.DiskResult.Success -> {
+                diskCache.priceConfiguration.map().let {
+                    cachedPriceConfiguration = it
+                    Result.Success(it)
+                }
+            }
+        }
     }
 
     fun loadAsync() {
@@ -34,6 +69,3 @@ class PriceConfigurationRepository(
         }
     }
 }
-
-class InvalidResponseCodeException(responseCode: Int) :
-    RuntimeException("Invalid response code: $responseCode")

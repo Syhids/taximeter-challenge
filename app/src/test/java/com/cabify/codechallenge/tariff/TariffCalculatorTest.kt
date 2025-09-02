@@ -2,22 +2,23 @@ package com.cabify.codechallenge.tariff
 
 import com.cabify.codechallenge.location.LocationPoint
 import com.cabify.codechallenge.tariff.model.PriceConfiguration
-import com.cabify.codechallenge.tariff.repository.PriceConfigurationDataSource
+import com.cabify.codechallenge.tariff.repository.DiskPriceConfigurationDataSource
+import com.cabify.codechallenge.tariff.repository.RemotePriceConfigurationDataSource
 import com.cabify.codechallenge.tariff.repository.PriceConfigurationRepository
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class TariffCalculatorTest {
-    class StubPriceConfigurationDataSource(val value: Result<PriceConfiguration>) :
-        PriceConfigurationDataSource {
+    class StubRemotePriceConfigurationDataSource(val value: Result<PriceConfiguration>) :
+        RemotePriceConfigurationDataSource {
         override suspend fun load(): Result<PriceConfiguration> {
             return value
         }
     }
 
     private fun givenApiReturns(pricePerKm: Double = 0.0, pricePerSecond: Double = 0.0) =
-        StubPriceConfigurationDataSource(
+        StubRemotePriceConfigurationDataSource(
             Result.success(
                 PriceConfiguration(
                     pricePerKm = pricePerKm,
@@ -26,11 +27,18 @@ class TariffCalculatorTest {
             )
         )
 
+    class DummyDiskPriceConfigurationDataSource : DiskPriceConfigurationDataSource {
+        override suspend fun load(): DiskPriceConfigurationDataSource.DiskResult =
+            DiskPriceConfigurationDataSource.DiskResult.NotValid()
+
+        override suspend fun save(obj: DiskPriceConfigurationDataSource.PriceConfigurationDto) {}
+    }
+
     private fun createSut(
-        remoteDataSource: PriceConfigurationDataSource,
+        remoteDataSource: RemotePriceConfigurationDataSource,
         distanceCalculatorInMeters: (LocationPoint, LocationPoint) -> Meters
     ): TariffCalculator {
-        val repo = PriceConfigurationRepository(remoteDataSource)
+        val repo = PriceConfigurationRepository(remoteDataSource, DummyDiskPriceConfigurationDataSource())
         return TariffCalculator(repo, distanceCalculatorInMeters = distanceCalculatorInMeters)
     }
 
@@ -53,7 +61,10 @@ class TariffCalculatorTest {
         val remoteDataSource = givenApiReturns(pricePerKm = 0.1)
         val sut = createSut(remoteDataSource, alwaysOneKmPerRouteSegmentDistanceCalculator)
 
-        val tariffCents = sut.calculateTicketPrice(routeWith2Km, luggageUnits = 0).totalPriceCents
+        val tariffCents = (sut.calculateTicketPrice(
+            routeWith2Km,
+            luggageUnits = 0
+        ) as TariffCalculator.Result.Success).tariffResult.totalPriceCents
 
         assertEquals(20, tariffCents)
     }
@@ -70,7 +81,10 @@ class TariffCalculatorTest {
         val remoteDataSource = givenApiReturns(pricePerSecond = 0.02)
         val sut = createSut(remoteDataSource, noDistanceCalculation)
 
-        val tariffCents = sut.calculateTicketPrice(routeOf50Seconds, luggageUnits = 0).totalPriceCents
+        val tariffCents = (sut.calculateTicketPrice(
+            routeOf50Seconds,
+            luggageUnits = 0
+        ) as TariffCalculator.Result.Success).tariffResult.totalPriceCents
 
         assertEquals(100, tariffCents)
     }

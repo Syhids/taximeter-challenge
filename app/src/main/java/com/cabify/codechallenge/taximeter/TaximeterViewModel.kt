@@ -73,42 +73,45 @@ class TaximeterViewModel(
     }
 
     private suspend fun refreshTicketPrice() {
-        val result = tariffCalculator.calculateTicketPrice(
+        val tariff = when (val calculatorResult = tariffCalculator.calculateTicketPrice(
             routePassed.toList(), numberOfLuggages.value
-        )
+        )) {
+            is TariffCalculator.Result.Success -> calculatorResult.tariffResult
+            // Only one branch because the calculator is prepared for future changes (to show connectivity errors)
+        }
 
-        val distanceFormatted = formatDistance(result.distanceKm)
-        val totalPriceFormatted = formatPrice(result.totalPriceCents)
+        val distanceFormatted = formatDistance(tariff.distanceKm)
+        val totalPriceFormatted = formatPrice(tariff.totalPriceCents)
 
         priceBreakdownState.value = PriceBreakdownState.Loaded(
             buildList {
                 add(
                     PriceBreakdownItem(
                         stringProvider.getString(R.string.distance_cost_per_x_is, distanceFormatted),
-                        formatPrice(result.priceOfDistanceCents)
+                        formatPrice(tariff.priceOfDistanceCents)
                     )
                 )
                 add(
                     PriceBreakdownItem(
                         stringProvider.getString(
                             R.string.time_cost_per_x_is,
-                            formatTime(result.totalTimeSeconds, TimeFormat.Short)
+                            formatTime(tariff.totalTimeSeconds, TimeFormat.Short)
                         ),
-                        formatPrice(result.pricePerTotalTimeCents)
+                        formatPrice(tariff.pricePerTotalTimeCents)
                     )
                 )
-                if (result.priceOfLuggagesCents > 0) {
+                if (tariff.priceOfLuggagesCents > 0) {
                     add(
                         PriceBreakdownItem(
                             stringProvider.getString(R.string.luggage_per_x_is, numberOfLuggages.value),
-                            formatPrice(result.priceOfLuggagesCents)
+                            formatPrice(tariff.priceOfLuggagesCents)
                         )
                     )
                 }
                 add(PriceBreakdownItem("Total:", totalPriceFormatted))
             }
         )
-        rideTime.value = formatTime(result.totalTimeSeconds, TimeFormat.Detailed)
+        rideTime.value = formatTime(tariff.totalTimeSeconds, TimeFormat.Detailed)
         rideDistance.value = distanceFormatted
     }
 

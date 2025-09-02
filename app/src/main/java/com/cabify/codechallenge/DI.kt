@@ -1,10 +1,13 @@
 package com.cabify.codechallenge
 
 import com.cabify.codechallenge.tariff.TariffCalculator
-import com.cabify.codechallenge.tariff.repository.PriceConfigurationDataSource
-import com.cabify.codechallenge.tariff.repository.PriceConfigurationRepository
+import com.cabify.codechallenge.tariff.repository.DiskPriceConfigurationDataSource
 import com.cabify.codechallenge.tariff.repository.RemotePriceConfigurationDataSource
+import com.cabify.codechallenge.tariff.repository.PriceConfigurationRepository
+import com.cabify.codechallenge.tariff.repository.RealDiskPriceConfigurationDataSource
+import com.cabify.codechallenge.tariff.repository.RealRemotePriceConfigurationDataSource
 import com.cabify.codechallenge.taximeter.TaximeterViewModel
+import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
@@ -18,7 +21,8 @@ object DI {
             )
         }
         single { TariffCalculator(priceConfigurationRepository = get()) }
-        single { PriceConfigurationRepository(remoteDataSource = get()) }
-        single<PriceConfigurationDataSource> { RemotePriceConfigurationDataSource() }
+        single { PriceConfigurationRepository(remoteDataSource = get(), diskDataSource = get()) }
+        single<RemotePriceConfigurationDataSource> { RealRemotePriceConfigurationDataSource() }
+        single<DiskPriceConfigurationDataSource> { RealDiskPriceConfigurationDataSource(androidContext()) }
     }
 }

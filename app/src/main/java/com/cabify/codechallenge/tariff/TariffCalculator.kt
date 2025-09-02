@@ -2,11 +2,12 @@ package com.cabify.codechallenge.tariff
 
 import android.location.Location
 import com.cabify.codechallenge.location.LocationPoint
+import com.cabify.codechallenge.tariff.model.PriceConfiguration
 import com.cabify.codechallenge.tariff.repository.PriceConfigurationRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-typealias Cents = Int
+typealias Cents = Int // If any user is willing to overflow this (21M), they deserve it.
 typealias Euros = Double
 typealias Km = Double
 typealias Meters = Float
@@ -22,20 +23,51 @@ class TariffCalculator(
     val priceConfigurationRepository: PriceConfigurationRepository,
     val distanceCalculatorInMeters: (LocationPoint, LocationPoint) -> Meters = ::distanceToInMetersAndroid
 ) {
+    companion object {
+        private val defaultConfiguration = PriceConfiguration(
+            pricePerKm = 0.1,
+            pricePerSecond = 0.027,
+        )
+    }
+
+    sealed class Result {
+        data class Success(val tariffResult: TariffResult) : Result()
+        //TODO: To be implemented in future versions
+        //data object ConfigurationError : Result()
+    }
+
     data class TariffResult(
         val totalPriceCents: Cents,
         val distanceKm: Km,
         val totalTimeSeconds: Seconds,
         val priceOfDistanceCents: Cents,
         val pricePerTotalTimeCents: Cents,
-        val priceOfLuggagesCents: Cents,
+        val priceLuggageTotalCents: Cents,
     )
 
     suspend fun calculateTicketPrice(
         routePassed: List<LocationPoint>,
         luggageUnits: Int = 0
-    ): TariffResult = withContext(Dispatchers.Default) {
-        val priceConfiguration = priceConfigurationRepository.load()
+    ): Result = withContext(Dispatchers.Default) {
+        val priceConfigurationResult = priceConfigurationRepository.load()
+
+        return@withContext when (priceConfigurationResult) {
+            is PriceConfigurationRepository.Result.Success -> Result.Success(
+                buildTariffResult(routePassed, luggageUnits, priceConfigurationResult.priceConfiguration)
+            )
+
+            //TODO: If remote fails, at least we should show feedback to the user
+            is PriceConfigurationRepository.Result.RemoteFailed -> Result.Success(
+                buildTariffResult(routePassed, luggageUnits, defaultConfiguration)
+            )
+        }
+    }
+
+    private fun buildTariffResult(
+        routePassed: List<LocationPoint>,
+        luggageUnits: Int,
+        priceConfiguration: PriceConfiguration
+    ): TariffResult {
         val eurosPerKm: Euros = priceConfiguration.pricePerKm
         val eurosPerSecond: Euros = priceConfiguration.pricePerSecond
         val distanceKm = routePassed.calculateDistanceInZoneKm()
@@ -44,7 +76,7 @@ class TariffCalculator(
         val pricePerTotalTime: Cents = (totalTimeSeconds * eurosPerSecond * 100).toInt()
         val priceOfLuggages: Cents = (luggageUnits.pricePerLuggage(5.0) * 100).toInt()
 
-        return@withContext TariffResult(
+        return TariffResult(
             priceOfDistanceCents = priceOfDistance,
             pricePerTotalTimeCents = pricePerTotalTime,
             priceOfLuggagesCents = priceOfLuggages,
