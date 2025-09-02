@@ -1,29 +1,35 @@
 package com.cabify.codechallenge.tariff
 
 import com.cabify.codechallenge.location.LocationPoint
-import com.cabify.codechallenge.tariff.model.PriceConfiguration
+import com.cabify.codechallenge.tariff.repository.DefaultPricePerLuggage
 import com.cabify.codechallenge.tariff.repository.DiskPriceConfigurationDataSource
 import com.cabify.codechallenge.tariff.repository.model.DiskPriceConfigurationDto
 import com.cabify.codechallenge.tariff.repository.RemotePriceConfigurationDataSource
 import com.cabify.codechallenge.tariff.repository.PriceConfigurationRepository
+import com.cabify.codechallenge.tariff.repository.model.RemotePriceConfigurationDto
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class TariffCalculatorTest {
-    class StubRemotePriceConfigurationDataSource(val value: Result<PriceConfiguration>) :
+    class StubRemotePriceConfigurationDataSource(val value: Result<RemotePriceConfigurationDto>) :
         RemotePriceConfigurationDataSource {
-        override suspend fun load(): Result<PriceConfiguration> {
+        override suspend fun load(): Result<RemotePriceConfigurationDto> {
             return value
         }
     }
 
-    private fun givenApiReturns(pricePerKm: Double = 0.0, pricePerSecond: Double = 0.0) =
+    private fun givenApiReturns(
+        pricePerKm: Double = 0.0,
+        pricePerSecond: Double = 0.0,
+        pricePerLuggage: Double = DefaultPricePerLuggage,
+    ) =
         StubRemotePriceConfigurationDataSource(
             Result.success(
-                PriceConfiguration(
+                RemotePriceConfigurationDto(
                     pricePerKm = pricePerKm,
                     pricePerSecond = pricePerSecond,
+                    pricePerLuggage = pricePerLuggage,
                 )
             )
         )
@@ -88,5 +94,23 @@ class TariffCalculatorTest {
         ) as TariffCalculator.Result.Success).tariffResult.totalPriceCents
 
         assertEquals(100, tariffCents)
+    }
+
+    @Test
+    fun givenValidPricePerLuggage_whenCalculatingTariff_shouldReturnCorrectly() = runTest {
+        val anyValidRoute = listOf(
+            createRoutePoint(timestamp = 0L),
+            createRoutePoint(timestamp = 1_000L),
+        )
+        val remoteDataSource = givenApiReturns(pricePerSecond = 0.0, pricePerKm = 0.0, pricePerLuggage = 10.0)
+        val sut = createSut(remoteDataSource, noDistanceCalculation)
+
+        val tariffResult = (sut.calculateTicketPrice(
+            anyValidRoute,
+            luggageUnits = 1
+        ) as TariffCalculator.Result.Success).tariffResult
+
+        assertEquals(10_00, tariffResult.totalPriceCents)
+        assertEquals(10_00, tariffResult.priceLuggageTotalCents)
     }
 }

@@ -28,6 +28,7 @@ class TariffCalculator(
         val defaultPriceConfiguration = PriceConfiguration(
             pricePerKm = 0.1,
             pricePerSecond = 0.027,
+            pricePerLuggage = DefaultPricePerLuggage,
         )
     }
 
@@ -75,7 +76,7 @@ class TariffCalculator(
         val totalTimeSeconds = routePassed.calculateTotalTimeSeconds()
         val priceOfDistance: Cents = (distanceKm * eurosPerKm * 100).toInt()
         val pricePerTotalTime: Cents = (totalTimeSeconds * eurosPerSecond * 100).toInt()
-        val priceLuggageTotal: Cents = (luggageUnits.pricePerLuggage(5.0) * 100).toInt()
+        val priceLuggageTotal: Cents = (luggageUnits.pricePerLuggage(priceConfiguration.pricePerLuggage) * 100).toInt()
 
         return TariffResult(
             priceOfDistanceCents = priceOfDistance,

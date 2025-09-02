@@ -96,6 +96,7 @@ class PriceConfigurationRepositoryTest {
                 PriceConfiguration(
                     pricePerKm = 0.2,
                     pricePerSecond = 0.01,
+                    pricePerLuggage = 5.0, // Default value if not present in the API response. Check DefaultPricePerLuggage
                 )
             ), result
         )
@@ -123,6 +124,7 @@ class PriceConfigurationRepositoryTest {
             DiskPriceConfigurationDto(
                 pricePerKm = 0.3,
                 pricePerSecond = 0.02,
+                pricePerLuggage = 4.0,
             )
         )
 
@@ -133,6 +135,7 @@ class PriceConfigurationRepositoryTest {
                 PriceConfiguration(
                     pricePerKm = 0.3,
                     pricePerSecond = 0.02,
+                    pricePerLuggage = 4.0,
                 )
             ), result
         )
@@ -160,5 +163,25 @@ class PriceConfigurationRepositoryTest {
         // Datasources should be called only once because the second load should return from memory cache
         verify(remoteDataSource, times(1)).load()
         verify(diskDataSource, times(1)).load()
+    }
+
+    @Test
+    fun givenApiReturnsLuggagePrice_whenLoading_configurationShouldBeCorrect() = runTest(coroutineContext) {
+        webServer.enqueue(
+            MockResponse.Builder().body(
+                """|{
+                  |  "price_per_km": 0.2,
+                  |  "price_per_second": 0.01
+                  |  "price_per_luggage": 15.0
+                  |}""".trimMargin()
+            ).build()
+        )
+        val remoteDataSource = buildRealRemoteDataSource()
+        val diskDataSource = RealDiskPriceConfigurationDataSource(testDataStore)
+        val sut = PriceConfigurationRepository(remoteDataSource, diskDataSource)
+
+        val result = sut.load() as PriceConfigurationRepository.Result.Success
+
+        assertEquals(15.0, result.priceConfiguration.pricePerLuggage, 0.0)
     }
 }

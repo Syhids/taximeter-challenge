@@ -11,4 +11,6 @@ data class RemotePriceConfigurationDto(
     // Every seconds is passed has to by multiplied by the price per second.
     @SerialName("price_per_second")
     val pricePerSecond: Double,
+    @SerialName("price_per_luggage")
+    val pricePerLuggage: Double?,
 )

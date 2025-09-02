@@ -10,6 +10,7 @@ fun DiskPriceConfigurationDto.mapToDomain(): PriceConfiguration {
     return PriceConfiguration(
         pricePerKm = this.pricePerKm,
         pricePerSecond = this.pricePerSecond,
+        pricePerLuggage = this.pricePerLuggage ?: DefaultPricePerLuggage
     )
 }
 
@@ -17,6 +18,7 @@ fun RemotePriceConfigurationDto.mapToDisk(): DiskPriceConfigurationDto {
     return DiskPriceConfigurationDto(
         pricePerKm = this.pricePerKm,
         pricePerSecond = this.pricePerSecond,
+        pricePerLuggage = this.pricePerLuggage,
     )
 }
 
@@ -24,5 +26,6 @@ fun RemotePriceConfigurationDto.mapToDomain(): PriceConfiguration {
     return PriceConfiguration(
         pricePerKm = this.pricePerKm,
         pricePerSecond = this.pricePerSecond,
+        pricePerLuggage = this.pricePerLuggage ?: DefaultPricePerLuggage
     )
 }

@@ -33,12 +33,14 @@ class RealDiskPriceConfigurationDataSource(
 
     private val pricePerKm = doublePreferencesKey("price_per_km")
     private val pricePerSecond = doublePreferencesKey("price_per_second")
+    private val pricePerLuggage = doublePreferencesKey("price_per_luggage")
 
     override suspend fun load(): DiskPriceConfigurationDataSource.DiskResult {
         try {
             return dataStore.data.map {
                 val perKm = it[pricePerKm]
                 val perSecond = it[pricePerSecond]
+                val perLuggage = it[pricePerLuggage]
 
                 when {
                     perKm == null || perSecond == null -> DiskPriceConfigurationDataSource.DiskResult.NotValid()
@@ -46,6 +48,7 @@ class RealDiskPriceConfigurationDataSource(
                         DiskPriceConfigurationDto(
                             pricePerKm = perKm,
                             pricePerSecond = perSecond,
+                            pricePerLuggage = perLuggage,
                         )
                     )
                 }
@@ -59,6 +62,11 @@ class RealDiskPriceConfigurationDataSource(
         dataStore.edit { prefs ->
             prefs[pricePerKm] = obj.pricePerKm
             prefs[pricePerSecond] = obj.pricePerSecond
+            if (obj.pricePerLuggage != null) {
+                prefs[pricePerLuggage] = obj.pricePerLuggage
+            } else {
+                prefs.remove(pricePerLuggage)
+            }
         }
     }
 }
