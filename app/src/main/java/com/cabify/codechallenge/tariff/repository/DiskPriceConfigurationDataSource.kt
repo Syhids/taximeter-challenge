@@ -8,22 +8,18 @@ import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.preferencesDataStore
 import com.cabify.codechallenge.Mockable
+import com.cabify.codechallenge.tariff.repository.model.DiskPriceConfigurationDto
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 interface DiskPriceConfigurationDataSource {
     suspend fun load(): DiskResult
-    suspend fun save(obj: PriceConfigurationDto)
+    suspend fun save(obj: DiskPriceConfigurationDto)
 
     sealed class DiskResult {
-        data class Success(val priceConfiguration: PriceConfigurationDto) : DiskResult()
+        data class Success(val priceConfiguration: DiskPriceConfigurationDto) : DiskResult()
         data class NotValid(val e: Throwable? = null) : DiskResult()
     }
-
-    data class PriceConfigurationDto(
-        val pricePerKm: Double,
-        val pricePerSecond: Double,
-    )
 }
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "price_configuration")
@@ -47,7 +43,7 @@ class RealDiskPriceConfigurationDataSource(
                 when {
                     perKm == null || perSecond == null -> DiskPriceConfigurationDataSource.DiskResult.NotValid()
                     else -> DiskPriceConfigurationDataSource.DiskResult.Success(
-                        DiskPriceConfigurationDataSource.PriceConfigurationDto(
+                        DiskPriceConfigurationDto(
                             pricePerKm = perKm,
                             pricePerSecond = perSecond,
                         )
@@ -59,7 +55,7 @@ class RealDiskPriceConfigurationDataSource(
         }
     }
 
-    override suspend fun save(obj: DiskPriceConfigurationDataSource.PriceConfigurationDto) {
+    override suspend fun save(obj: DiskPriceConfigurationDto) {
         dataStore.edit { prefs ->
             prefs[pricePerKm] = obj.pricePerKm
             prefs[pricePerSecond] = obj.pricePerSecond

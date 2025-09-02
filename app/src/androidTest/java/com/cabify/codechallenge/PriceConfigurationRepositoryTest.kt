@@ -11,7 +11,7 @@ import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.cabify.codechallenge.tariff.model.PriceConfiguration
-import com.cabify.codechallenge.tariff.repository.DiskPriceConfigurationDataSource.PriceConfigurationDto
+import com.cabify.codechallenge.tariff.repository.model.DiskPriceConfigurationDto
 import com.cabify.codechallenge.tariff.repository.PriceConfigurationRepository
 import com.cabify.codechallenge.tariff.repository.RealDiskPriceConfigurationDataSource
 import com.cabify.codechallenge.tariff.repository.RealRemotePriceConfigurationDataSource
@@ -120,7 +120,7 @@ class PriceConfigurationRepositoryTest {
         val diskDataSource = RealDiskPriceConfigurationDataSource(testDataStore)
         val sut = PriceConfigurationRepository(buildRealRemoteDataSource(), diskDataSource)
         diskDataSource.save(
-            PriceConfigurationDto(
+            DiskPriceConfigurationDto(
                 pricePerKm = 0.3,
                 pricePerSecond = 0.02,
             )

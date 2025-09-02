@@ -1,7 +1,7 @@
 package com.cabify.codechallenge.tariff.repository
 
 import com.cabify.codechallenge.Mockable
-import com.cabify.codechallenge.tariff.model.PriceConfiguration
+import com.cabify.codechallenge.tariff.repository.model.RemotePriceConfigurationDto
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
@@ -12,7 +12,7 @@ import java.net.URI
 import java.net.URL
 
 interface RemotePriceConfigurationDataSource {
-    suspend fun load(): Result<PriceConfiguration>
+    suspend fun load(): Result<RemotePriceConfigurationDto>
 }
 
 @Mockable
@@ -26,7 +26,7 @@ class RealRemotePriceConfigurationDataSource(
             "/alhimacabify/a535399cd77a94f1b67e50d2d41258e1/raw/5bdccd0a0f060d23325d613fb513f942ad9315b0/priceconfig.json"
     }
 
-    override suspend fun load(): Result<PriceConfiguration> = withContext(Dispatchers.IO) {
+    override suspend fun load(): Result<RemotePriceConfigurationDto> = withContext(Dispatchers.IO) {
         try {
             val url: URL = URI.create(apiUrl).toURL()
             val connection: HttpURLConnection = url.openConnection() as HttpURLConnection
@@ -50,7 +50,7 @@ class RealRemotePriceConfigurationDataSource(
 
                 reader.close()
                 connection.disconnect()
-                return@withContext Result.success(response.toDomain())
+                return@withContext Result.success(response.decode())
             } else {
                 connection.disconnect()
                 return@withContext Result.failure(InvalidResponseCodeException(responseCode))
@@ -60,7 +60,7 @@ class RealRemotePriceConfigurationDataSource(
         }
     }
 
-    private fun java.lang.StringBuilder.toDomain(): PriceConfiguration {
+    private fun java.lang.StringBuilder.decode(): RemotePriceConfigurationDto {
         return Json.Default.decodeFromString(toString())
     }
 }

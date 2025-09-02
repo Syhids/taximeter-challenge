@@ -6,20 +6,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
-private fun DiskPriceConfigurationDataSource.PriceConfigurationDto.map(): PriceConfiguration {
-    return PriceConfiguration(
-        pricePerKm = this.pricePerKm,
-        pricePerSecond = this.pricePerSecond,
-    )
-}
-
-private fun PriceConfiguration.mapToDisk(): DiskPriceConfigurationDataSource.PriceConfigurationDto {
-    return DiskPriceConfigurationDataSource.PriceConfigurationDto(
-        pricePerKm = this.pricePerKm,
-        pricePerSecond = this.pricePerSecond,
-    )
-}
-
 class PriceConfigurationRepository(
     private val remoteDataSource: RemotePriceConfigurationDataSource,
     private val diskDataSource: DiskPriceConfigurationDataSource,
@@ -46,16 +32,17 @@ class PriceConfigurationRepository(
                 val remoteDataResult = remoteDataSource.load()
 
                 remoteDataResult.fold({ remoteData ->
-                    cachedPriceConfiguration = remoteData
+                    val mappedDomainData = remoteData.mapToDomain()
+                    cachedPriceConfiguration = mappedDomainData
                     diskDataSource.save(remoteData.mapToDisk())
-                    Result.Success(remoteData)
+                    Result.Success(mappedDomainData)
                 }, { throwable ->
                     Result.RemoteFailed(throwable)
                 })
             }
 
             is DiskPriceConfigurationDataSource.DiskResult.Success -> {
-                diskCache.priceConfiguration.map().let {
+                diskCache.priceConfiguration.mapToDomain().let {
                     cachedPriceConfiguration = it
                     Result.Success(it)
                 }

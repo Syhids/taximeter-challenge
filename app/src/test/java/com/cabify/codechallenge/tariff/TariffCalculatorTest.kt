@@ -3,6 +3,7 @@ package com.cabify.codechallenge.tariff
 import com.cabify.codechallenge.location.LocationPoint
 import com.cabify.codechallenge.tariff.model.PriceConfiguration
 import com.cabify.codechallenge.tariff.repository.DiskPriceConfigurationDataSource
+import com.cabify.codechallenge.tariff.repository.model.DiskPriceConfigurationDto
 import com.cabify.codechallenge.tariff.repository.RemotePriceConfigurationDataSource
 import com.cabify.codechallenge.tariff.repository.PriceConfigurationRepository
 import kotlinx.coroutines.test.runTest
@@ -31,7 +32,7 @@ class TariffCalculatorTest {
         override suspend fun load(): DiskPriceConfigurationDataSource.DiskResult =
             DiskPriceConfigurationDataSource.DiskResult.NotValid()
 
-        override suspend fun save(obj: DiskPriceConfigurationDataSource.PriceConfigurationDto) {}
+        override suspend fun save(obj: DiskPriceConfigurationDto) {}
     }
 
     private fun createSut(

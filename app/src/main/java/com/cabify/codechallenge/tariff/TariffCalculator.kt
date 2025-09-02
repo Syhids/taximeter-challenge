@@ -3,6 +3,7 @@ package com.cabify.codechallenge.tariff
 import android.location.Location
 import com.cabify.codechallenge.location.LocationPoint
 import com.cabify.codechallenge.tariff.model.PriceConfiguration
+import com.cabify.codechallenge.tariff.repository.DefaultPricePerLuggage
 import com.cabify.codechallenge.tariff.repository.PriceConfigurationRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -24,7 +25,7 @@ class TariffCalculator(
     val distanceCalculatorInMeters: (LocationPoint, LocationPoint) -> Meters = ::distanceToInMetersAndroid
 ) {
     companion object {
-        private val defaultConfiguration = PriceConfiguration(
+        val defaultPriceConfiguration = PriceConfiguration(
             pricePerKm = 0.1,
             pricePerSecond = 0.027,
         )
@@ -58,7 +59,7 @@ class TariffCalculator(
 
             //TODO: If remote fails, at least we should show feedback to the user
             is PriceConfigurationRepository.Result.RemoteFailed -> Result.Success(
-                buildTariffResult(routePassed, luggageUnits, defaultConfiguration)
+                buildTariffResult(routePassed, luggageUnits, defaultPriceConfiguration)
             )
         }
     }
