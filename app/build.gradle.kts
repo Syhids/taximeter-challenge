@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.jetbrainsKotlinAndroid)
     alias(libs.plugins.kotlinSerialization)
     alias(libs.plugins.composeCompiler)
+    alias(libs.plugins.kotlin.allopen)
 }
 
 android {
@@ -26,12 +27,15 @@ android {
         debug {
             isMinifyEnabled = false
             isDebuggable = true
+            // Required by MockWebServer on tests
+            resValue("string", "clear_text_config","true")
         }
         release {
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             //TODO: Add release signing
             //signingConfig = signingConfigs.getByName("debug")
+            resValue("string", "clear_text_config","false")
         }
     }
     compileOptions {
@@ -52,6 +56,10 @@ android {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
     }
+}
+
+allOpen {
+    annotation("com.cabify.codechallenge.Mockable")
 }
 
 dependencies {
@@ -77,6 +85,8 @@ dependencies {
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.ui.test.junit4)
+    androidTestImplementation(libs.mockwebserver)
+    androidTestImplementation(libs.mockito.android)
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
 //    implementation("io.reactivex.rxjava2:rxkotlin:2.4.0")
