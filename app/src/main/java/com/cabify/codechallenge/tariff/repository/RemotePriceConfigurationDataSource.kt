@@ -21,7 +21,8 @@ class RealRemotePriceConfigurationDataSource(
 ) : RemotePriceConfigurationDataSource {
 
     companion object {
-        val path =
+        @Suppress("ConstPropertyName")
+        const val path =
             "/alhimacabify/a535399cd77a94f1b67e50d2d41258e1/raw/5bdccd0a0f060d23325d613fb513f942ad9315b0/priceconfig.json"
     }
 
