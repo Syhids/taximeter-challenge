@@ -113,4 +113,25 @@ class TariffCalculatorTest {
         assertEquals(10_00, tariffResult.totalPriceCents)
         assertEquals(10_00, tariffResult.priceLuggageTotalCents)
     }
+
+    @Test
+    fun testExampleScenarioFromChallengeReadmeMd() = runTest {
+        val distanceOf11KmPerSegment = { p1: LocationPoint, p2: LocationPoint -> 11000.0f }
+        val route = listOf(
+            createRoutePoint(timestamp = 0L),
+            createRoutePoint(timestamp = 1800_000L),
+        )
+        val remoteDataSource = givenApiReturns(pricePerSecond = 0.01, pricePerKm = 0.20, pricePerLuggage = 5.0)
+        val sut = createSut(remoteDataSource, distanceOf11KmPerSegment)
+
+        val result = (sut.calculateTicketPrice(
+            route,
+            luggageUnits = 1
+        ) as TariffCalculator.Result.Success).tariffResult
+
+        assertEquals(2_20, result.priceOfDistanceCents)
+        assertEquals(18_00, result.pricePerTotalTimeCents)
+        assertEquals(5_00, result.priceLuggageTotalCents)
+        assertEquals(25_20, result.totalPriceCents)
+    }
 }
