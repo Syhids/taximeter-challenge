@@ -152,9 +152,11 @@ class PriceConfigurationRepositoryTest {
         val diskDataSource = spy(RealDiskPriceConfigurationDataSource(testDataStore))
         val sut = PriceConfigurationRepository(remoteDataSource, diskDataSource)
 
-        sut.load()
-        sut.load()
+        val firstLoad = sut.load()
+        val secondLoad = sut.load()
 
+        assertTrue(firstLoad is PriceConfigurationRepository.Result.Success)
+        assertTrue(secondLoad is PriceConfigurationRepository.Result.Success)
         // Datasources should be called only once because the second load should return from memory cache
         verify(remoteDataSource, times(1)).load()
         verify(diskDataSource, times(1)).load()
