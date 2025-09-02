@@ -60,8 +60,13 @@ class RealRemotePriceConfigurationDataSource(
         }
     }
 
+    private val jsonDecoder = Json {
+        // When false, Dtos don't need to explicitly set a default value to nullable properties
+        explicitNulls = false
+    }
+
     private fun java.lang.StringBuilder.decode(): RemotePriceConfigurationDto {
-        return Json.Default.decodeFromString(toString())
+        return jsonDecoder.decodeFromString(toString())
     }
 }
 
