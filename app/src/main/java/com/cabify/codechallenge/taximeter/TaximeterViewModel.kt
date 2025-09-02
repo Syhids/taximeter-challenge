@@ -50,7 +50,7 @@ class TaximeterViewModel(
 
     val rideTime = MutableStateFlow(formatTime(0, TimeFormat.Short))
     val rideDistance = MutableStateFlow(formatDistance(0.0))
-    val numberOfLuggages = MutableStateFlow(0)
+    val numberOfPiecesOfLuggage = MutableStateFlow(0)
     val isRideInProgress = MutableStateFlow(false)
     private val routePassed = mutableListOf<LocationPoint>()
 
@@ -74,7 +74,7 @@ class TaximeterViewModel(
 
     private suspend fun refreshTicketPrice() {
         val tariff = when (val calculatorResult = tariffCalculator.calculateTicketPrice(
-            routePassed.toList(), numberOfLuggages.value
+            routePassed.toList(), numberOfPiecesOfLuggage.value
         )) {
             is TariffCalculator.Result.Success -> calculatorResult.tariffResult
             // Only one branch because the calculator is prepared for future changes (to show connectivity errors)
@@ -100,11 +100,11 @@ class TaximeterViewModel(
                         formatPrice(tariff.pricePerTotalTimeCents)
                     )
                 )
-                if (tariff.priceOfLuggagesCents > 0) {
+                if (tariff.priceLuggageTotalCents > 0) {
                     add(
                         PriceBreakdownItem(
-                            stringProvider.getString(R.string.luggage_per_x_is, numberOfLuggages.value),
-                            formatPrice(tariff.priceOfLuggagesCents)
+                            stringProvider.getString(R.string.luggage_per_x_is, numberOfPiecesOfLuggage.value),
+                            formatPrice(tariff.priceLuggageTotalCents)
                         )
                     )
                 }
@@ -120,7 +120,7 @@ class TaximeterViewModel(
     }
 
     fun addLuggageClicked() {
-        numberOfLuggages.value += 1
+        numberOfPiecesOfLuggage.value += 1
 
         viewModelScope.launch {
             refreshTicketPrice()
@@ -128,8 +128,8 @@ class TaximeterViewModel(
     }
 
     fun removeLuggageClicked() {
-        if (numberOfLuggages.value > 0) {
-            numberOfLuggages.value -= 1
+        if (numberOfPiecesOfLuggage.value > 0) {
+            numberOfPiecesOfLuggage.value -= 1
 
             viewModelScope.launch {
                 refreshTicketPrice()

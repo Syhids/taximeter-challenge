@@ -49,7 +49,7 @@ fun Taximeter() {
     val time by viewModel.rideTime.collectAsState()
     val distance by viewModel.rideDistance.collectAsState()
     val isRideInProgress by viewModel.isRideInProgress.collectAsState()
-    val luggageNumber by viewModel.numberOfLuggages.collectAsState()
+    val luggageNumber by viewModel.numberOfPiecesOfLuggage.collectAsState()
 
     Taximeter(
         time,

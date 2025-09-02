@@ -74,13 +74,13 @@ class TariffCalculator(
         val totalTimeSeconds = routePassed.calculateTotalTimeSeconds()
         val priceOfDistance: Cents = (distanceKm * eurosPerKm * 100).toInt()
         val pricePerTotalTime: Cents = (totalTimeSeconds * eurosPerSecond * 100).toInt()
-        val priceOfLuggages: Cents = (luggageUnits.pricePerLuggage(5.0) * 100).toInt()
+        val priceLuggageTotal: Cents = (luggageUnits.pricePerLuggage(5.0) * 100).toInt()
 
         return TariffResult(
             priceOfDistanceCents = priceOfDistance,
             pricePerTotalTimeCents = pricePerTotalTime,
-            priceOfLuggagesCents = priceOfLuggages,
-            totalPriceCents = priceOfDistance + pricePerTotalTime + priceOfLuggages,
+            priceLuggageTotalCents = priceLuggageTotal,
+            totalPriceCents = priceOfDistance + pricePerTotalTime + priceLuggageTotal,
             distanceKm = distanceKm,
             totalTimeSeconds = totalTimeSeconds,
         )
