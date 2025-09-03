@@ -8,7 +8,7 @@ plugins {
 
 android {
     namespace = "com.cabify.codechallenge"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.cabify.codechallenge"
