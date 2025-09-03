@@ -12,6 +12,9 @@ import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
 object DI {
+    val androidModule = module {
+        single<StringProvider> { AndroidResourcesStringProvider(androidContext()) }
+    }
     val appModule = module {
         viewModel {
             TaximeterViewModel(
@@ -22,7 +25,9 @@ object DI {
         }
         single { TariffCalculator(priceConfigurationRepository = get()) }
         single { PriceConfigurationRepository(remoteDataSource = get(), diskDataSource = get()) }
-        single<RemotePriceConfigurationDataSource> { RealRemotePriceConfigurationDataSource() }
         single<DiskPriceConfigurationDataSource> { RealDiskPriceConfigurationDataSource(androidContext()) }
+    }
+    val mockableModule = module {
+        single<RemotePriceConfigurationDataSource> { RealRemotePriceConfigurationDataSource() }
     }
 }

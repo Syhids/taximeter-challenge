@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.map
 interface DiskPriceConfigurationDataSource {
     suspend fun load(): DiskResult
     suspend fun save(obj: DiskPriceConfigurationDto)
+    suspend fun clear()
 
     sealed class DiskResult {
         data class Success(val priceConfiguration: DiskPriceConfigurationDto) : DiskResult()
@@ -68,5 +69,9 @@ class RealDiskPriceConfigurationDataSource(
                 prefs.remove(pricePerLuggage)
             }
         }
+    }
+
+    override suspend fun clear() {
+        dataStore.edit { it.clear() }
     }
 }

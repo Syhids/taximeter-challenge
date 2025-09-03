@@ -55,4 +55,9 @@ class PriceConfigurationRepository(
             load()
         }
     }
+
+    suspend fun clear() {
+        cachedPriceConfiguration = null
+        diskDataSource.clear()
+    }
 }

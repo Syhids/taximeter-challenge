@@ -52,7 +52,7 @@ class PriceConfigurationRepositoryTest {
 
     private val testDataStore: DataStore<Preferences> = PreferenceDataStoreFactory.create(
         scope = testCoroutineScope,
-        produceFile = { testContext.preferencesDataStoreFile("price_configuration") }
+        produceFile = { testContext.preferencesDataStoreFile("test_price_configuration") }
     )
 
     @Before
