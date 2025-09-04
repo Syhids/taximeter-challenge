@@ -39,6 +39,8 @@ class TariffCalculatorTest {
             DiskPriceConfigurationDataSource.DiskResult.NotValid()
 
         override suspend fun save(obj: DiskPriceConfigurationDto) {}
+
+        override suspend fun clear() {}
     }
 
     private fun createSut(
