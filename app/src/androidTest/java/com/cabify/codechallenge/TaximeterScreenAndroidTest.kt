@@ -57,7 +57,9 @@ class TaximeterScreenAndroidTest {
             )
         )
         cleanData()
-        waitStart()
+
+        // Since the ride 'auto' updates the compose view, we need to disable auto advance
+        composeAndroidTestRule.mainClock.autoAdvance = false
 
         clickOnStartRide()
         assertPriceBreakdownSectionIsShown()
@@ -74,21 +76,17 @@ class TaximeterRobot<T : ComponentActivity>(
 ) : Robot() {
     private val clock get() = composeAndroidTestRule.mainClock
 
-    fun waitStart() {
-        clock.advanceTimeBy(1000)
-    }
-
     fun clickOnStartRide() {
         composeAndroidTestRule.onNodeWithTextRes(R.string.action_start_ride)
             .performClick()
+        clock.advanceTimeBy(1000)
     }
 
     fun assertPriceBreakdownSectionIsShown() {
         // Let's wait for a bit after pressing, so Price breakdown section appears
-        clock.advanceTimeBy(2000)
+        clock.advanceTimeBy(1000)
         composeAndroidTestRule.onNodeWithTextRes(R.string.price_breakdown)
             .assertIsDisplayed()
-        clock.advanceTimeBy(1000)
     }
 
     fun clickOnAddLuggage() {
@@ -100,7 +98,6 @@ class TaximeterRobot<T : ComponentActivity>(
     fun assertOngoingButtonIsShown() {
         composeAndroidTestRule.onNodeWithTextRes(R.string.ride_status_ongoing)
             .assertIsDisplayed()
-        clock.advanceTimeBy(1000)
     }
 
     fun assertPiecesOfLuggageSelected(piecesOfLuggage: Int) {
@@ -108,7 +105,7 @@ class TaximeterRobot<T : ComponentActivity>(
             .assertIsDisplayed()
     }
     fun assertLuggageIsShownInPriceBreakdown(piecesOfLuggage: Int) {
-        clock.advanceTimeBy(4000)
+        clock.advanceTimeBy(2000)
         composeAndroidTestRule.onNodeWithText("($piecesOfLuggage)", substring = true)
             .assertIsDisplayed()
     }
