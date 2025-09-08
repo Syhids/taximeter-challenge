@@ -13,7 +13,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -38,6 +40,8 @@ import androidx.compose.ui.unit.dp
 import com.cabify.codechallenge.R
 import com.cabify.codechallenge.taximeter.TaximeterViewModel.PriceBreakdownState
 import com.cabify.codechallenge.taximeter.TaximeterViewModel.PriceBreakdownState.PriceBreakdownItem
+import com.cabify.codechallenge.taximeter.TaximeterViewModel.SupplementItemState
+import com.cabify.codechallenge.taximeter.TaximeterViewModel.SupplementType
 import com.cabify.codechallenge.ui.theme.CodeChallengeTheme
 import org.koin.androidx.compose.koinViewModel
 
@@ -49,32 +53,34 @@ fun Taximeter() {
     val time by viewModel.rideTime.collectAsState()
     val distance by viewModel.rideDistance.collectAsState()
     val isRideInProgress by viewModel.isRideInProgress.collectAsState()
-    val luggageNumber by viewModel.numberOfPiecesOfLuggage.collectAsState()
+    val supplementsState by viewModel.supplements.collectAsState()
 
     Taximeter(
         time,
         distance,
         priceBreakdownState,
+        supplementsState,
         isRideInProgress,
-        luggageNumber,
         { viewModel.onShown() },
         { viewModel.actionButtonClicked() },
-        { viewModel.addLuggageClicked() },
-        { viewModel.removeLuggageClicked() },
+        { supplementType: SupplementType -> viewModel.onSupplementUnitRemoved(supplementType) },
+        { supplementType: SupplementType -> viewModel.onSupplementUnitAdded(supplementType) },
     )
 }
 
+// Inlining so we don't have 2 Taximeter composables when debugging
+@Suppress("NOTHING_TO_INLINE")
 @Composable
 private inline fun Taximeter(
     time: String,
     distance: String,
     priceBreakdownState: PriceBreakdownState,
+    supplementsState: List<SupplementItemState>,
     isRideInProgress: Boolean,
-    luggageNumber: Int,
-    crossinline onShown: () -> Unit,
-    crossinline onStartRideClick: () -> Unit,
-    crossinline onAddLuggageClick: () -> Unit,
-    crossinline onRemoveLuggageClick: () -> Unit,
+    noinline onShown: () -> Unit,
+    noinline onStartRideClick: () -> Unit,
+    noinline onSupplementRemoved: (SupplementType) -> Unit,
+    noinline onSupplementAdded: (SupplementType) -> Unit,
 ) {
     LaunchedEffect(key1 = Unit) {
         onShown()
@@ -86,7 +92,7 @@ private inline fun Taximeter(
                 modifier = Modifier
                     .padding(16.dp, 0.dp, 16.dp, 8.dp)
                     .fillMaxWidth(),
-                onClick = { onStartRideClick() },
+                onClick = onStartRideClick,
                 enabled = !isRideInProgress
             ) {
                 Text(
@@ -101,6 +107,8 @@ private inline fun Taximeter(
     ) { innerPadding ->
         Column(
             modifier = Modifier
+                // Adding scroll just in case. If supplements grow, the layout could be very tall
+                .verticalScroll(rememberScrollState())
                 .fillMaxSize()
                 .padding(16.dp, 16.dp, 16.dp, innerPadding.calculateBottomPadding()),
         ) {
@@ -125,14 +133,16 @@ private inline fun Taximeter(
 
             Header(stringResource(R.string.supplements))
 
-            SupplementRow(
-                icon = painterResource(R.drawable.rounded_checked_bag_24),
-                text = stringResource(R.string.luggage),
-                amount = luggageNumber,
-                editable = isRideInProgress,
-                onRemoveClick = { onRemoveLuggageClick() },
-                onAddClick = { onAddLuggageClick() },
-            )
+            supplementsState.forEach { item ->
+                SupplementRow(
+                    type = item.type,
+                    text = item.text,
+                    amount = item.amount,
+                    editable = isRideInProgress,
+                    onRemoveClick = onSupplementRemoved,
+                    onAddClick = onSupplementAdded,
+                )
+            }
 
             Spacer(modifier = Modifier.height(32.dp))
 
@@ -215,28 +225,26 @@ private fun TopRow(icon: Painter, title: String, value: String) {
 
 @Composable
 private fun SupplementRow(
-    icon: Painter,
+    type: SupplementType,
     text: String,
     amount: Int,
     editable: Boolean,
-    onRemoveClick: () -> Unit,
-    onAddClick: () -> Unit
+    onRemoveClick: (SupplementType) -> Unit,
+    onAddClick: (SupplementType) -> Unit
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(icon, contentDescription = text, tint = MaterialTheme.colorScheme.primary)
-        Spacer(Modifier.width(4.dp))
         Text(text, modifier = Modifier.weight(1f))
         Spacer(Modifier.width(16.dp))
 
-        IconButton(onClick = { onRemoveClick() }, enabled = editable && amount > 0) {
+        IconButton(onClick = { onRemoveClick(type) }, enabled = editable && amount > 0) {
             Icon(painterResource(R.drawable.rounded_remove_24), contentDescription = stringResource(R.string.remove))
         }
 
         Text("$amount", style = MaterialTheme.typography.labelLarge)
 
-        IconButton(onClick = { onAddClick() }, enabled = editable) {
+        IconButton(onClick = { onAddClick(type) }, enabled = editable) {
             Icon(painterResource(R.drawable.rounded_add_24), contentDescription = stringResource(R.string.add))
         }
     }
@@ -273,11 +281,17 @@ private fun PreviewTaximeter() {
                     PriceBreakdownItem("Total:", "5.20 €")
                 )
             ),
+            supplementsState = listOf(
+                SupplementItemState(
+                    type = SupplementType.Luggage,
+                    text = "Luggage",
+                    amount = 3,
+                )
+            ),
             isRideInProgress = false,
-            luggageNumber = 3,
             {},
             {},
-            {},
-            {})
+            { _: SupplementType -> },
+            { _: SupplementType -> })
     }
 }

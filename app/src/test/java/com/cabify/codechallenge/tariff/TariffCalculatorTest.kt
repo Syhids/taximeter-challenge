@@ -7,9 +7,12 @@ import com.cabify.codechallenge.tariff.repository.model.DiskPriceConfigurationDt
 import com.cabify.codechallenge.tariff.repository.RemotePriceConfigurationDataSource
 import com.cabify.codechallenge.tariff.repository.PriceConfigurationRepository
 import com.cabify.codechallenge.tariff.repository.model.RemotePriceConfigurationDto
+import com.cabify.codechallenge.taximeter.TaximeterViewModel.SupplementType
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import kotlin.collections.buildMap
+import kotlin.collections.set
 
 class TariffCalculatorTest {
     class StubRemotePriceConfigurationDataSource(val value: Result<RemotePriceConfigurationDto>) :
@@ -48,7 +51,10 @@ class TariffCalculatorTest {
         distanceCalculatorInMeters: (LocationPoint, LocationPoint) -> Meters
     ): TariffCalculator {
         val repo = PriceConfigurationRepository(remoteDataSource, DummyDiskPriceConfigurationDataSource())
-        return TariffCalculator(repo, distanceCalculatorInMeters = distanceCalculatorInMeters)
+        return TariffCalculator(repo,
+            distanceCalculatorInMeters = distanceCalculatorInMeters,
+            supplementPriceProvider = RealSupplementPriceProvider(),
+        )
     }
 
     fun createRoutePoint(lat: Double = 0.0, lon: Double = 0.0, timestamp: Long = 0L) = LocationPoint(
@@ -57,6 +63,9 @@ class TariffCalculatorTest {
         zone = "",
         timestamp = timestamp
     )
+
+    private val noDistanceCalculation = { p1: LocationPoint, p2: LocationPoint -> 0.0f }
+    private val noSupplements = emptyMap<SupplementType, SupplementUnitsCount>()
 
     @Test
     fun givenValidPricePerKm_whenCalculatingTariff_shouldReturnCorrectly() = runTest {
@@ -72,13 +81,11 @@ class TariffCalculatorTest {
 
         val tariffCents = (sut.calculateTicketPrice(
             routeWith2Km,
-            luggageUnits = 0
+            noSupplements,
         ) as TariffCalculator.Result.Success).tariffResult.totalPriceCents
 
         assertEquals(20, tariffCents)
     }
-
-    private val noDistanceCalculation = { p1: LocationPoint, p2: LocationPoint -> 0.0f }
 
     @Test
     fun givenValidPricePerSecond_whenCalculatingTariff_shouldReturnCorrectly() = runTest {
@@ -92,7 +99,7 @@ class TariffCalculatorTest {
 
         val tariffCents = (sut.calculateTicketPrice(
             routeOf50Seconds,
-            luggageUnits = 0
+            noSupplements,
         ) as TariffCalculator.Result.Success).tariffResult.totalPriceCents
 
         assertEquals(100, tariffCents)
@@ -109,11 +116,11 @@ class TariffCalculatorTest {
 
         val tariffResult = (sut.calculateTicketPrice(
             anyValidRoute,
-            luggageUnits = 1
+            buildMap { this[SupplementType.Luggage] = 1 },
         ) as TariffCalculator.Result.Success).tariffResult
 
         assertEquals(10_00, tariffResult.totalPriceCents)
-        assertEquals(10_00, tariffResult.priceLuggageTotalCents)
+        assertEquals(10_00, tariffResult.supplementsTotalPrice)
     }
 
     @Test
@@ -128,12 +135,12 @@ class TariffCalculatorTest {
 
         val result = (sut.calculateTicketPrice(
             route,
-            luggageUnits = 1
+            buildMap { this[SupplementType.Luggage] = 1 },
         ) as TariffCalculator.Result.Success).tariffResult
 
         assertEquals(2_20, result.priceOfDistanceCents)
         assertEquals(18_00, result.pricePerTotalTimeCents)
-        assertEquals(5_00, result.priceLuggageTotalCents)
+        assertEquals(5_00, result.supplementsTotalPrice)
         assertEquals(25_20, result.totalPriceCents)
     }
 }

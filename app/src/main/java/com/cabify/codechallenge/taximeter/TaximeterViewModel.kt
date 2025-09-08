@@ -13,11 +13,15 @@ import com.cabify.codechallenge.tariff.repository.PriceConfigurationRepository
 import com.cabify.codechallenge.taximeter.TaximeterTimeFormatter.TimeFormat
 import com.cabify.codechallenge.taximeter.TaximeterViewModel.PriceBreakdownState.PriceBreakdownItem
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.text.NumberFormat
 import java.util.Currency
 import java.util.Locale
 import kotlin.String
+import kotlin.math.max
 
 class TaximeterViewModel(
     private val tariffCalculator: TariffCalculator,
@@ -28,11 +32,19 @@ class TaximeterViewModel(
     sealed class PriceBreakdownState {
         data object Empty : PriceBreakdownState()
         data class Loaded(
-            var items: List<PriceBreakdownItem>,
+            val items: List<PriceBreakdownItem>,
         ) : PriceBreakdownState()
 
         data class PriceBreakdownItem(val titleText: String, val valueText: String)
     }
+
+    enum class SupplementType { Luggage }
+
+    data class SupplementItemState(
+        val type: SupplementType,
+        val text: String,
+        val amount: Int,
+    )
 
     // Hardcoded currency since we are receiving Euros from backend
     private val euroFormatter = NumberFormat.getCurrencyInstance(Locale.getDefault())
@@ -50,9 +62,17 @@ class TaximeterViewModel(
 
     val rideTime = MutableStateFlow(formatTime(0, TimeFormat.Short))
     val rideDistance = MutableStateFlow(formatDistance(0.0))
-    val numberOfPiecesOfLuggage = MutableStateFlow(0)
     val isRideInProgress = MutableStateFlow(false)
     private val routePassed = mutableListOf<LocationPoint>()
+
+    private val _supplements = MutableStateFlow<List<SupplementItemState>>(SupplementType.entries.map { type ->
+        // Initial state for supplements
+        val title = when (type) {
+            SupplementType.Luggage -> stringProvider.getString(R.string.luggage)
+        }
+        SupplementItemState(type, title, 0)
+    })
+    val supplements: StateFlow<List<SupplementItemState>> = _supplements.asStateFlow()
 
     val priceBreakdownState = MutableStateFlow<PriceBreakdownState>(PriceBreakdownState.Empty)
 
@@ -63,6 +83,8 @@ class TaximeterViewModel(
     fun startRide() {
         routePassed.clear()
         isRideInProgress.value = true
+        // Reset supplements
+        _supplements.update { list -> list.map { it.copy(amount = 0) } }
         viewModelScope.launch {
             LocationProvider.getRouteFlow(Route.Route1, Configuration.executionMode).collect {
                 routePassed.add(it)
@@ -73,8 +95,9 @@ class TaximeterViewModel(
     }
 
     private suspend fun refreshTicketPrice() {
+        val supplementsAmount = supplements.value.associate { it.type to it.amount }
         val tariff = when (val calculatorResult = tariffCalculator.calculateTicketPrice(
-            routePassed.toList(), numberOfPiecesOfLuggage.value
+            routePassed.toList(), supplementsAmount
         )) {
             is TariffCalculator.Result.Success -> calculatorResult.tariffResult
             // Only one branch because the calculator is prepared for future changes (to show connectivity errors)
@@ -100,14 +123,20 @@ class TaximeterViewModel(
                         formatPrice(tariff.pricePerTotalTimeCents)
                     )
                 )
-                if (tariff.priceLuggageTotalCents > 0) {
-                    add(
-                        PriceBreakdownItem(
-                            stringProvider.getString(R.string.luggage_per_x_is, numberOfPiecesOfLuggage.value),
-                            formatPrice(tariff.priceLuggageTotalCents)
+
+                tariff.pricesPerSupplement.forEach { (type, costCents) ->
+                    val amount = supplementsAmount.getValue(type)
+                    if (amount > 0) {
+                        val item = PriceBreakdownItem(
+                            titleText = when (type) {
+                                SupplementType.Luggage -> stringProvider.getString(R.string.luggage_per_x_is, amount)
+                            },
+                            valueText = formatPrice(costCents),
                         )
-                    )
+                        add(item)
+                    }
                 }
+
                 add(PriceBreakdownItem("Total:", totalPriceFormatted))
             }
         )
@@ -119,21 +148,29 @@ class TaximeterViewModel(
         isRideInProgress.value = false
     }
 
-    fun addLuggageClicked() {
-        numberOfPiecesOfLuggage.value += 1
-
+    fun onSupplementUnitRemoved(type: SupplementType) {
+        _supplements.update { list ->
+            list.map { listItem ->
+                if (listItem.type == type)
+                    listItem.copy(amount = max(0, listItem.amount - 1))
+                else listItem
+            }
+        }
         viewModelScope.launch {
             refreshTicketPrice()
         }
     }
 
-    fun removeLuggageClicked() {
-        if (numberOfPiecesOfLuggage.value > 0) {
-            numberOfPiecesOfLuggage.value -= 1
-
-            viewModelScope.launch {
-                refreshTicketPrice()
+    fun onSupplementUnitAdded(type: SupplementType) {
+        _supplements.update { list ->
+            list.map { listItem ->
+                if (listItem.type == type)
+                    listItem.copy(amount = listItem.amount + 1)
+                else listItem
             }
+        }
+        viewModelScope.launch {
+            refreshTicketPrice()
         }
     }
 

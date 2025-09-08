@@ -1,5 +1,7 @@
 package com.cabify.codechallenge
 
+import com.cabify.codechallenge.tariff.RealSupplementPriceProvider
+import com.cabify.codechallenge.tariff.SupplementPriceProvider
 import com.cabify.codechallenge.tariff.TariffCalculator
 import com.cabify.codechallenge.tariff.repository.DiskPriceConfigurationDataSource
 import com.cabify.codechallenge.tariff.repository.RemotePriceConfigurationDataSource
@@ -23,7 +25,8 @@ object DI {
                 stringProvider = get(),
             )
         }
-        single { TariffCalculator(priceConfigurationRepository = get()) }
+        single<SupplementPriceProvider> { RealSupplementPriceProvider() }
+        single { TariffCalculator(priceConfigurationRepository = get(), supplementPriceProvider = get()) }
         single { PriceConfigurationRepository(remoteDataSource = get(), diskDataSource = get()) }
         single<DiskPriceConfigurationDataSource> { RealDiskPriceConfigurationDataSource(androidContext()) }
     }
