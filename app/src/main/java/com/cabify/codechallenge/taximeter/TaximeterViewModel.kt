@@ -137,7 +137,7 @@ class TaximeterViewModel(
                     }
                 }
 
-                add(PriceBreakdownItem("Total:", totalPriceFormatted))
+                add(PriceBreakdownItem(stringProvider.getString(R.string.total_price_is), totalPriceFormatted))
             }
         )
         rideTime.value = formatTime(tariff.totalTimeSeconds, TimeFormat.Detailed)
