@@ -33,7 +33,7 @@ android {
         release {
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            //TODO: Add release signing
+            //TODO: Add release signing. We could take the signing keys from an env. var. or throw an error if not present
             //signingConfig = signingConfigs.getByName("debug")
             resValue("string", "clear_text_config","false")
         }
