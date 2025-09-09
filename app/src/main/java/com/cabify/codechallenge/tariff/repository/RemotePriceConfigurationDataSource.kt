@@ -5,11 +5,9 @@ import com.cabify.codechallenge.tariff.repository.model.RemotePriceConfiguration
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
-import java.io.BufferedReader
-import java.io.InputStreamReader
-import java.net.HttpURLConnection
-import java.net.URI
-import java.net.URL
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okio.use
 
 interface RemotePriceConfigurationDataSource {
     suspend fun load(): Result<RemotePriceConfigurationDto>
@@ -19,6 +17,7 @@ interface RemotePriceConfigurationDataSource {
 class RealRemotePriceConfigurationDataSource(
     private val apiUrl: String = "https://gist.githubusercontent.com$path"
 ) : RemotePriceConfigurationDataSource {
+    private val httpClient = OkHttpClient.Builder().build()
 
     companion object {
         @Suppress("ConstPropertyName")
@@ -28,32 +27,9 @@ class RealRemotePriceConfigurationDataSource(
 
     override suspend fun load(): Result<RemotePriceConfigurationDto> = withContext(Dispatchers.IO) {
         try {
-            val url: URL = URI.create(apiUrl).toURL()
-            val connection: HttpURLConnection = url.openConnection() as HttpURLConnection
-
-            //Request method: GET
-            connection.requestMethod = "GET"
-
-            // Response code
-            val responseCode: Int = connection.responseCode
-            println("Response Code: $responseCode")
-
-            if (responseCode == HttpURLConnection.HTTP_OK) {
-                // Read and print the response data
-                val reader = BufferedReader(InputStreamReader(connection.inputStream))
-                var line: String?
-                val response = StringBuilder()
-
-                while (reader.readLine().also { line = it } != null) {
-                    response.append(line)
-                }
-
-                reader.close()
-                connection.disconnect()
-                return@withContext Result.success(response.decode())
-            } else {
-                connection.disconnect()
-                return@withContext Result.failure(InvalidResponseCodeException(responseCode))
+            httpClient.newCall(Request.Builder().url(apiUrl).build()).execute().use { response ->
+                val responseBody = response.body.string()
+                return@withContext Result.success(responseBody.decode())
             }
         } catch (e: Exception) {
             return@withContext Result.failure(e)
@@ -65,10 +41,7 @@ class RealRemotePriceConfigurationDataSource(
         explicitNulls = false
     }
 
-    private fun java.lang.StringBuilder.decode(): RemotePriceConfigurationDto {
-        return jsonDecoder.decodeFromString(toString())
+    private fun String.decode(): RemotePriceConfigurationDto {
+        return jsonDecoder.decodeFromString(this)
     }
 }
-
-class InvalidResponseCodeException(responseCode: Int) :
-    RuntimeException("Invalid response code: $responseCode")

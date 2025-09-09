@@ -85,6 +85,9 @@ dependencies {
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
 
+    implementation(platform(libs.okhttp.bom))
+    implementation(libs.okhttp)
+
 //    androidTestImplementation(platform(libs.androidx.compose.bom))
 //    androidTestImplementation(libs.koin.android.test)
     androidTestImplementation(libs.androidx.ui.test.junit4)

@@ -18,19 +18,8 @@ import org.junit.runner.RunWith
 import org.koin.core.context.GlobalContext
 
 /**
- * FIXME: Each test, after completion, crashes and relaunches the Activity (and waits for timeout?)
- * This is caused by the mockwebserver library, even if it's not used in this test.
- * Should I try to change to MockServer?
- *
- * The crash looks like:
- * java.lang.RuntimeException: Unable to get provider androidx.startup.InitializationProvider:
- * java.lang.ClassNotFoundException: Didn't find class "androidx.startup.InitializationProvider
- * ...
- *
- * But looks like it's doesn't interfere with the test suite.
- *
  * Things that can be improved:
- *   This is not a true E2E test. The api call is faked! MockServer could help.
+ *   This is not a true E2E test. The api call is faked! MockWebServer could help.
  *   Some assertions could be better.
  *   Some delays could be removed or changed by waitForIdle() calls. IdlingResources!
  *   Use proper test deps. injection. (KoinTestRule)
@@ -84,7 +73,7 @@ class TaximeterRobot<T : ComponentActivity>(
 
     fun assertPriceBreakdownSectionIsShown() {
         // Let's wait for a bit after pressing, so Price breakdown section appears
-        clock.advanceTimeBy(1000)
+        clock.advanceTimeBy(2000)
         composeAndroidTestRule.onNodeWithTextRes(R.string.price_breakdown)
             .assertIsDisplayed()
     }
