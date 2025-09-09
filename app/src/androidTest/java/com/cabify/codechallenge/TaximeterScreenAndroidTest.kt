@@ -19,10 +19,7 @@ import org.koin.core.context.GlobalContext
 
 /**
  * Things that can be improved:
- *   This is not a true E2E test. The api call is faked! MockWebServer could help.
- *   Some assertions could be better.
- *   Some delays could be removed or changed by waitForIdle() calls. IdlingResources!
- *   Use proper test deps. injection. (KoinTestRule)
+ * - This is not a true E2E test. The api call is faked because Koin rule for injecting test dependencies was not working! MockWebServer could help.
  */
 @RunWith(AndroidJUnit4::class)
 class TaximeterScreenAndroidTest {
