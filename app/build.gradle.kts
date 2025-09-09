@@ -63,7 +63,6 @@ allOpen {
 }
 
 dependencies {
-
     implementation(files("libs/locationProvider.jar"))
 
     implementation(libs.androidx.core.ktx)
@@ -79,17 +78,14 @@ dependencies {
     implementation(platform(libs.koin.bom))
     implementation(libs.koin.android)
     implementation(libs.koin.compose)
+    implementation(platform(libs.okhttp.bom))
+    implementation(libs.okhttp)
 
     testImplementation(libs.junit)
     testImplementation(libs.coroutines.test)
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
 
-    implementation(platform(libs.okhttp.bom))
-    implementation(libs.okhttp)
-
-//    androidTestImplementation(platform(libs.androidx.compose.bom))
-//    androidTestImplementation(libs.koin.android.test)
     androidTestImplementation(libs.androidx.ui.test.junit4)
     androidTestImplementation(libs.mockwebserver)
     androidTestImplementation(libs.junit)
