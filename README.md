@@ -1,4 +1,6 @@
 # Taximeter Code Challenge
+This repository shows how I solved a code challenge. Focus on the Git history, and check 
+[CodeChallengeChanges.md](CodeChallengeChanges.md) for clarifications and a summary of changes.
 
 ## Introduction:
 Welcome to the Taximeter code challenge! In this challenge, you'll be tasked with implementing a more advanced version of a taximeter. We currently have a simple implementation that calculates the fare based only on the distance traveled. However, we want to enhance this system to include dynamic pricing based on distance, time, and luggage.
